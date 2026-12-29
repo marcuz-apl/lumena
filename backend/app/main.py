@@ -1,0 +1,69 @@
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.config import Settings, get_settings
+from app.db.models import Base
+from app.db.session import create_db_engine, create_session_factory
+from app.routers import datasets, events, health, showcases, templates
+from app.services.seed_loader import seed_database
+
+
+def create_app(settings: Settings | None = None, static_dir: Path | None = None) -> FastAPI:
+    cfg = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        cfg.datasets_path.mkdir(parents=True, exist_ok=True)
+        engine = create_db_engine(cfg.database_url)
+        session_factory = create_session_factory(engine)
+        app.state.settings = cfg
+        app.state.engine = engine
+        app.state.session_factory = session_factory
+
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        async with session_factory() as session:
+            await seed_database(session, cfg)
+        try:
+            yield
+        finally:
+            await engine.dispose()
+
+    app = FastAPI(title=cfg.lumena_brand_name, version=cfg.app_version, lifespan=lifespan)
+    app.include_router(health.router)
+    app.include_router(templates.router)
+    app.include_router(showcases.router)
+    app.include_router(datasets.router)
+    app.include_router(events.router)
+
+    frontend_dist = static_dir or (Path(__file__).resolve().parents[2] / "frontend_dist")
+    if not frontend_dist.exists():
+        alt = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+        if alt.exists():
+            frontend_dist = alt
+
+    if frontend_dist.exists():
+        assets_dir = frontend_dist / "assets"
+        if assets_dir.exists():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+        geo_dir = frontend_dist / "geo"
+        if geo_dir.exists():
+            app.mount("/geo", StaticFiles(directory=str(geo_dir)), name="geo")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        async def spa_fallback(full_path: str):
+            if full_path == "api" or full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Not found")
+            candidate = (frontend_dist / full_path).resolve()
+            if full_path and candidate.is_file() and frontend_dist.resolve() in candidate.parents:
+                return FileResponse(candidate)
+            return FileResponse(frontend_dist / "index.html")
+
+    return app
+
+
+app = create_app()
