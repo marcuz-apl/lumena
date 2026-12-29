@@ -1,0 +1,27 @@
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: lumena-mariadb
+    environment:
+      MARIADB_USER: ${MARIADB_USER:-lumena}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-lumena}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-lumena}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-lumena_root}
+    volumes:
+      - lumena_mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  lumena:
+    environment:
+      DATABASE_URL: mysql+aiomysql://${MARIADB_USER:-lumena}:${MARIADB_PASSWORD:-lumena}@mariadb:3306/${MARIADB_DATABASE:-lumena}
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+volumes:
+  lumena_mariadb_data:

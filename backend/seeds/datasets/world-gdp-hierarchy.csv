@@ -1,0 +1,23 @@
+Region,Country,GDP_Billions_USD,Growth_Pct
+North America,United States,28780,2.7
+North America,Canada,2240,1.4
+North America,Mexico,1840,2.1
+Asia-Pacific,China,18530,4.8
+Asia-Pacific,Japan,4110,0.9
+Asia-Pacific,India,3940,6.8
+Asia-Pacific,South Korea,1760,2.3
+Asia-Pacific,Australia,1790,1.6
+Asia-Pacific,Indonesia,1480,5.0
+Europe,Germany,4590,0.4
+Europe,United Kingdom,3500,1.1
+Europe,France,3130,1.0
+Europe,Italy,2330,0.8
+Europe,Spain,1650,2.4
+Europe,Netherlands,1140,0.9
+South America,Brazil,2330,2.2
+South America,Argentina,610,-1.8
+South America,Colombia,390,1.5
+Middle East & Africa,Saudi Arabia,1110,2.5
+Middle East & Africa,UAE,540,3.8
+Middle East & Africa,South Africa,380,1.1
+Middle East & Africa,Nigeria,370,3.1

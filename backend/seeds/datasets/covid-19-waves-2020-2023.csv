@@ -1,0 +1,37 @@
+Region,Quarter,Vaccinated_Pct,Group
+Europe,2020-Q4,0.2,WHO Region
+Americas,2020-Q4,0.3,WHO Region
+Western Pacific,2020-Q4,0.4,WHO Region
+South-East Asia,2020-Q4,0.0,WHO Region
+Eastern Mediterranean,2020-Q4,0.1,WHO Region
+Africa,2020-Q4,0.0,WHO Region
+Europe,2021-Q2,32.5,WHO Region
+Americas,2021-Q2,31.0,WHO Region
+Western Pacific,2021-Q2,26.8,WHO Region
+South-East Asia,2021-Q2,11.4,WHO Region
+Eastern Mediterranean,2021-Q2,9.6,WHO Region
+Africa,2021-Q2,2.1,WHO Region
+Europe,2021-Q4,61.8,WHO Region
+Americas,2021-Q4,63.2,WHO Region
+Western Pacific,2021-Q4,74.5,WHO Region
+South-East Asia,2021-Q4,45.7,WHO Region
+Eastern Mediterranean,2021-Q4,33.4,WHO Region
+Africa,2021-Q4,10.8,WHO Region
+Europe,2022-Q2,67.4,WHO Region
+Americas,2022-Q2,71.1,WHO Region
+Western Pacific,2022-Q2,83.2,WHO Region
+South-East Asia,2022-Q2,64.8,WHO Region
+Eastern Mediterranean,2022-Q2,46.2,WHO Region
+Africa,2022-Q2,21.5,WHO Region
+Europe,2022-Q4,69.2,WHO Region
+Americas,2022-Q4,73.8,WHO Region
+Western Pacific,2022-Q4,86.1,WHO Region
+South-East Asia,2022-Q4,69.9,WHO Region
+Eastern Mediterranean,2022-Q4,51.0,WHO Region
+Africa,2022-Q4,28.9,WHO Region
+Europe,2023-Q2,70.1,WHO Region
+Americas,2023-Q2,74.9,WHO Region
+Western Pacific,2023-Q2,87.4,WHO Region
+South-East Asia,2023-Q2,71.6,WHO Region
+Eastern Mediterranean,2023-Q2,53.2,WHO Region
+Africa,2023-Q2,32.7,WHO Region

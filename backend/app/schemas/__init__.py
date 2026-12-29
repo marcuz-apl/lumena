@@ -1,0 +1,101 @@
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class CamelModel(BaseModel):
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
+
+class HealthResponse(CamelModel):
+    status: str = "ok"
+    brandName: str
+    version: str
+    dbDialect: str
+    maxGuestUploadMb: int
+    maxUserUploadMb: int
+
+
+class TemplateOut(CamelModel):
+    id: int
+    slug: str
+    name: str
+    category: str
+    description: str
+    supportsAnimation: bool
+    variants: list[dict[str, Any]]
+    defaultConfig: dict[str, Any]
+    enabled: bool
+    sortOrder: int
+
+
+class DatasetOut(CamelModel):
+    id: str
+    slug: str | None
+    title: str
+    description: str | None
+    sourceName: str | None
+    sourceUrl: str | None
+    fileFormat: str
+    byteSize: int
+    rowCount: int
+    columnSummary: list[dict[str, Any]]
+    visibility: str
+
+
+class VisualizationOut(CamelModel):
+    id: str
+    slug: str
+    title: str
+    subtitle: str | None
+    templateSlug: str
+    datasetId: str
+    columnMapping: dict[str, Any]
+    config: dict[str, Any]
+    thumbnailPath: str | None
+    isCurated: bool
+    isFeatured: bool
+    viewCount: int
+    createdAt: datetime
+
+
+class ShowcaseSummaryOut(CamelModel):
+    id: str
+    slug: str
+    title: str
+    subtitle: str | None
+    templateSlug: str
+    templateName: str
+    category: str
+    datasetId: str
+    sourceName: str | None
+    isFeatured: bool
+    viewCount: int
+    supportsAnimation: bool
+
+
+class ShowcaseDetailOut(CamelModel):
+    visualization: VisualizationOut
+    dataset: DatasetOut
+    template: TemplateOut
+
+
+class DataTableOut(CamelModel):
+    columns: list[dict[str, Any]]
+    rows: list[dict[str, Any]]
+    detectedShape: Literal["long", "wide"]
+
+
+class VisitEventIn(CamelModel):
+    eventType: Literal["page_view", "showcase_view", "studio_open", "export_completed"]
+    path: str = Field(min_length=1, max_length=300)
+    vizSlug: str | None = Field(default=None, max_length=120)
+    templateSlug: str | None = Field(default=None, max_length=64)
+    referrer: str | None = Field(default=None, max_length=500)
+
+
+class VisitEventOut(CamelModel):
+    id: int
+    eventType: str
+    recorded: bool = True

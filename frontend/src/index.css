@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+:root {
+  --lumena-navy: #003057;
+  --lumena-gold: #b3a369;
+  --lumena-ink: #0f172a;
+  --lumena-paper: #fafaf9;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

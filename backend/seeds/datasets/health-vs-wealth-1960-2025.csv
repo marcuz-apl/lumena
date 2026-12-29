@@ -1,0 +1,33 @@
+Country,Region,Year,GDP_Per_Capita,Life_Expectancy,Population
+United States,Americas,1960,18500,69.8,180.7
+Japan,Asia,1960,6400,67.7,93.2
+China,Asia,1960,900,43.7,667.1
+India,Asia,1960,1050,41.4,449.5
+Germany,Europe,1960,12800,69.3,72.8
+Brazil,Americas,1960,3600,54.2,72.2
+South Korea,Asia,1960,1550,53.0,25.0
+Nigeria,Africa,1960,1750,37.0,45.1
+United States,Americas,1980,29500,73.7,227.2
+Japan,Asia,1980,21300,76.1,116.8
+China,Asia,1980,1520,66.8,981.2
+India,Asia,1980,1380,53.6,696.8
+Germany,Europe,1980,24100,72.9,78.3
+Brazil,Americas,1980,8400,62.5,121.7
+South Korea,Asia,1980,6200,66.1,38.1
+Nigeria,Africa,1980,2600,45.3,73.5
+United States,Americas,2000,45900,76.6,282.2
+Japan,Asia,2000,34200,81.1,126.8
+China,Asia,2000,3700,71.4,1262.6
+India,Asia,2000,2550,62.5,1056.6
+Germany,Europe,2000,37200,77.9,82.2
+Brazil,Americas,2000,10800,70.1,175.8
+South Korea,Asia,2000,21200,75.9,47.0
+Nigeria,Africa,2000,2450,46.6,122.9
+United States,Americas,2025,74200,79.1,341.0
+Japan,Asia,2025,47800,84.8,123.5
+China,Asia,2025,22100,78.6,1408.0
+India,Asia,2025,9400,71.8,1442.0
+Germany,Europe,2025,58900,81.4,83.9
+Brazil,Americas,2025,18200,76.2,216.5
+South Korea,Asia,2025,51600,84.1,51.7
+Nigeria,Africa,2025,5600,54.8,232.0
