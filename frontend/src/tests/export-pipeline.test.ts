@@ -205,4 +205,164 @@ describe('Client-side export pipeline', () => {
       createSpy.mockRestore();
     }
   });
+
+  it('rejects immediately on pre-aborted AbortSignal without spawning a GIF Worker', async () => {
+    const cfg = { ...barChartRaceTemplate.defaultConfig };
+    const mapping = barChartRaceTemplate.autoMapColumns(barChartRaceTemplate.sampleData);
+    const prepared = barChartRaceTemplate.prepareData(barChartRaceTemplate.sampleData, mapping, cfg);
+
+    const fakeCanvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn(() => ({}) as CanvasRenderingContext2D),
+    } as unknown as HTMLCanvasElement;
+    const origCreate = document.createElement.bind(document);
+    const createSpy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      if (tag === 'canvas') return fakeCanvas;
+      return origCreate(tag);
+    });
+
+    const workerCtor = vi.fn();
+    const origWorker = globalThis.Worker;
+    globalThis.Worker = workerCtor as unknown as typeof Worker;
+
+    const ac = new AbortController();
+    ac.abort();
+
+    try {
+      await expect(
+        exportGifAnimation({
+          template: barChartRaceTemplate,
+          prepared,
+          config: cfg,
+          width: 480,
+          fps: 12,
+          durationSec: 0.2,
+          loop: true,
+          signal: ac.signal,
+        })
+      ).rejects.toThrow(/cancel/i);
+      expect(workerCtor).not.toHaveBeenCalled();
+    } finally {
+      globalThis.Worker = origWorker;
+      createSpy.mockRestore();
+    }
+  });
+
+  it('terminates GIF Worker and rejects cleanly if renderFrame throws during export', async () => {
+    const cfg = { ...barChartRaceTemplate.defaultConfig };
+    const mapping = barChartRaceTemplate.autoMapColumns(barChartRaceTemplate.sampleData);
+    const prepared = barChartRaceTemplate.prepareData(barChartRaceTemplate.sampleData, mapping, cfg);
+
+    const renderSpy = vi.spyOn(barChartRaceTemplate, 'renderFrame').mockImplementation(() => {
+      throw new Error('render boom');
+    });
+    const fakeCanvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn(() => ({}) as CanvasRenderingContext2D),
+    } as unknown as HTMLCanvasElement;
+    const origCreate = document.createElement.bind(document);
+    const createSpy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      if (tag === 'canvas') return fakeCanvas;
+      return origCreate(tag);
+    });
+
+    const terminateSpy = vi.fn();
+    class MockWorker {
+      onmessage: ((ev: MessageEvent) => void) | null = null;
+      onerror: ((ev: ErrorEvent) => void) | null = null;
+      terminate = terminateSpy;
+      postMessage = vi.fn((msg: { type: string }) => {
+        if (msg.type === 'start') {
+          queueMicrotask(() => {
+            this.onmessage?.({ data: { type: 'ready' } } as MessageEvent);
+          });
+        }
+      });
+    }
+
+    const origWorker = globalThis.Worker;
+    globalThis.Worker = MockWorker as unknown as typeof Worker;
+
+    try {
+      await expect(
+        exportGifAnimation({
+          template: barChartRaceTemplate,
+          prepared,
+          config: cfg,
+          width: 480,
+          fps: 12,
+          durationSec: 0.2,
+          loop: true,
+        })
+      ).rejects.toThrow('render boom');
+      expect(terminateSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.Worker = origWorker;
+      createSpy.mockRestore();
+      renderSpy.mockRestore();
+    }
+  });
+
+  it('stops MediaRecorder capture stream tracks and surfaces recorder errors in WebM fallback', async () => {
+    const cfg = { ...barChartRaceTemplate.defaultConfig };
+    const mapping = barChartRaceTemplate.autoMapColumns(barChartRaceTemplate.sampleData);
+    const prepared = barChartRaceTemplate.prepareData(barChartRaceTemplate.sampleData, mapping, cfg);
+
+    const trackStop = vi.fn();
+    const fakeStream = {
+      getTracks: () => [{ stop: trackStop }],
+    } as unknown as MediaStream;
+
+    const renderSpy = vi.spyOn(barChartRaceTemplate, 'renderFrame').mockImplementation(() => {});
+    const fakeCanvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn(() => ({}) as CanvasRenderingContext2D),
+      captureStream: vi.fn(() => fakeStream),
+    } as unknown as HTMLCanvasElement;
+    const origCreate = document.createElement.bind(document);
+    const createSpy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+      if (tag === 'canvas') return fakeCanvas;
+      return origCreate(tag);
+    });
+
+    class MockMediaRecorder {
+      static isTypeSupported = vi.fn(() => false);
+      state: 'inactive' | 'recording' = 'inactive';
+      ondataavailable: ((ev: { data: Blob }) => void) | null = null;
+      onstop: (() => void) | null = null;
+      onerror: ((ev: { error?: Error }) => void) | null = null;
+      constructor(_stream: MediaStream, public opts?: MediaRecorderOptions) {}
+      start = vi.fn(() => {
+        this.state = 'recording';
+      });
+      stop = vi.fn(() => {
+        this.state = 'inactive';
+        this.onerror?.({ error: new Error('webm failure') });
+      });
+    }
+
+    const origMediaRecorder = globalThis.MediaRecorder;
+    globalThis.MediaRecorder = MockMediaRecorder as unknown as typeof MediaRecorder;
+
+    try {
+      await expect(
+        exportVideoAnimation({
+          template: barChartRaceTemplate,
+          prepared,
+          config: cfg,
+          resolution: '720p',
+          fps: 30,
+          durationSec: 0.05,
+        })
+      ).rejects.toThrow('webm failure');
+      expect(trackStop).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.MediaRecorder = origMediaRecorder;
+      createSpy.mockRestore();
+      renderSpy.mockRestore();
+    }
+  });
 });

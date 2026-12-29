@@ -20,6 +20,13 @@ function getDimensions(resolution: '720p' | '1080p'): Viewport {
   return resolution === '1080p' ? { width: 1920, height: 1080 } : { width: 1280, height: 720 };
 }
 
+function getAvcCodec(resolution: '720p' | '1080p', fps: 30 | 60): string {
+  if (resolution === '1080p') {
+    return fps === 60 ? 'avc1.64002a' : 'avc1.640028';
+  }
+  return fps === 60 ? 'avc1.420020' : 'avc1.42001f';
+}
+
 export async function exportVideoAnimation<TPrepared, TConfig extends SharedTemplateConfig>(
   opts: VideoExportOptions<TPrepared, TConfig>
 ): Promise<{ blob: Blob; format: 'mp4' | 'webm'; usedFallback: boolean }> {
@@ -47,7 +54,7 @@ export async function exportVideoAnimation<TPrepared, TConfig extends SharedTemp
       },
     });
 
-    const codec = opts.resolution === '1080p' ? 'avc1.640028' : 'avc1.42001f';
+    const codec = getAvcCodec(opts.resolution, opts.fps);
     encoder.configure({
       codec,
       width: viewport.width,
@@ -63,8 +70,11 @@ export async function exportVideoAnimation<TPrepared, TConfig extends SharedTemp
         const t = i / (totalFrames - 1);
         opts.template.renderFrame(ctx, opts.prepared, opts.config, t, viewport);
         const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1_000_000) / opts.fps) });
-        encoder.encode(frame, { keyFrame: i % opts.fps === 0 });
-        frame.close();
+        try {
+          encoder.encode(frame, { keyFrame: i % opts.fps === 0 });
+        } finally {
+          frame.close();
+        }
         opts.onProgress?.(i + 1, totalFrames);
         if (i % 10 === 0) await new Promise((r) => setTimeout(r, 0));
       }
@@ -87,29 +97,49 @@ export async function exportVideoAnimation<TPrepared, TConfig extends SharedTemp
   }
 
   const stream = canvas.captureStream(opts.fps);
-  const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+  const recorderOptions =
+    typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported('video/webm')
+      ? { mimeType: 'video/webm' }
+      : undefined;
+  const recorder = new MediaRecorder(stream, recorderOptions);
   const chunks: BlobPart[] = [];
   recorder.ondataavailable = (ev) => {
     if (ev.data.size > 0) chunks.push(ev.data);
   };
 
-  const donePromise = new Promise<Blob>((resolve) => {
+  const donePromise = new Promise<Blob>((resolve, reject) => {
     recorder.onstop = () => resolve(new Blob(chunks, { type: 'video/webm' }));
+    recorder.onerror = (ev) => {
+      const err = (ev as { error?: unknown }).error;
+      reject(err instanceof Error ? err : new Error('MediaRecorder WebM export failed.'));
+    };
   });
-  recorder.start();
+  donePromise.catch(() => {});
 
-  const frameDelayMs = Math.round(1000 / opts.fps);
-  for (let i = 0; i < totalFrames; i++) {
-    if (opts.signal?.aborted) {
-      recorder.stop();
-      throw new Error('Export cancelled.');
+  try {
+    recorder.start();
+
+    const frameDelayMs = Math.round(1000 / opts.fps);
+    for (let i = 0; i < totalFrames; i++) {
+      if (opts.signal?.aborted) {
+        throw new Error('Export cancelled.');
+      }
+      const t = i / (totalFrames - 1);
+      opts.template.renderFrame(ctx, opts.prepared, opts.config, t, viewport);
+      opts.onProgress?.(i + 1, totalFrames);
+      await new Promise((r) => setTimeout(r, frameDelayMs));
     }
-    const t = i / (totalFrames - 1);
-    opts.template.renderFrame(ctx, opts.prepared, opts.config, t, viewport);
-    opts.onProgress?.(i + 1, totalFrames);
-    await new Promise((r) => setTimeout(r, frameDelayMs));
+    if (recorder.state !== 'inactive') recorder.stop();
+    const blob = await donePromise;
+    return { blob, format: 'webm', usedFallback: true };
+  } finally {
+    if (recorder.state !== 'inactive') {
+      try {
+        recorder.stop();
+      } catch {
+        // ignore stop errors during cleanup
+      }
+    }
+    stream.getTracks().forEach((t) => t.stop());
   }
-  recorder.stop();
-  const blob = await donePromise;
-  return { blob, format: 'webm', usedFallback: true };
 }

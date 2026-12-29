@@ -59,46 +59,75 @@ export async function exportGifAnimation<TPrepared, TConfig extends SharedTempla
     return new Blob([bytes], { type: 'image/gif' });
   }
 
+  if (opts.signal?.aborted) {
+    return Promise.reject(new Error('GIF export cancelled.'));
+  }
+
   return new Promise<Blob>((resolve, reject) => {
     const worker = new Worker(new URL('./gifWorker.ts', import.meta.url), { type: 'module' });
-    const abortHandler = () => {
+    let settled = false;
+    const cleanup = () => {
+      opts.signal?.removeEventListener('abort', abortHandler);
       worker.terminate();
-      reject(new Error('GIF export cancelled.'));
+    };
+    const fail = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err instanceof Error ? err : new Error(String(err)));
+    };
+    const abortHandler = () => {
+      fail(new Error('GIF export cancelled.'));
     };
     opts.signal?.addEventListener('abort', abortHandler, { once: true });
 
     let nextFrame = 0;
     const sendNext = () => {
-      if (opts.signal?.aborted) return;
-      if (nextFrame >= totalFrames) {
-        worker.postMessage({ type: 'finish' });
+      if (settled) return;
+      if (opts.signal?.aborted) {
+        fail(new Error('GIF export cancelled.'));
         return;
       }
-      const t = nextFrame / (totalFrames - 1);
-      opts.template.renderFrame(ctx, opts.prepared, opts.config, t, { width, height });
-      const rgba = ctx.getImageData(0, 0, width, height).data;
-      worker.postMessage({ type: 'frame', rgba, index: nextFrame }, [rgba.buffer]);
-      nextFrame++;
+      try {
+        if (nextFrame >= totalFrames) {
+          worker.postMessage({ type: 'finish' });
+          return;
+        }
+        const t = nextFrame / (totalFrames - 1);
+        opts.template.renderFrame(ctx, opts.prepared, opts.config, t, { width, height });
+        const rgba = ctx.getImageData(0, 0, width, height).data;
+        worker.postMessage({ type: 'frame', rgba, index: nextFrame }, [rgba.buffer]);
+        nextFrame++;
+      } catch (err) {
+        fail(err);
+      }
     };
 
     worker.onmessage = (ev: MessageEvent<{ type: string; index?: number; buffer?: ArrayBuffer }>) => {
-      if (ev.data.type === 'ready') {
-        sendNext();
-      } else if (ev.data.type === 'encoded') {
-        opts.onProgress?.((ev.data.index ?? 0) + 1, totalFrames);
-        sendNext();
-      } else if (ev.data.type === 'done' && ev.data.buffer) {
-        opts.signal?.removeEventListener('abort', abortHandler);
-        worker.terminate();
-        resolve(new Blob([ev.data.buffer], { type: 'image/gif' }));
+      if (settled) return;
+      try {
+        if (ev.data.type === 'ready') {
+          sendNext();
+        } else if (ev.data.type === 'encoded') {
+          opts.onProgress?.((ev.data.index ?? 0) + 1, totalFrames);
+          sendNext();
+        } else if (ev.data.type === 'done' && ev.data.buffer) {
+          settled = true;
+          cleanup();
+          resolve(new Blob([ev.data.buffer], { type: 'image/gif' }));
+        }
+      } catch (err) {
+        fail(err);
       }
     };
     worker.onerror = (err) => {
-      opts.signal?.removeEventListener('abort', abortHandler);
-      worker.terminate();
-      reject(new Error(err.message || 'GIF worker failed.'));
+      fail(new Error(err.message || 'GIF worker failed.'));
     };
 
-    worker.postMessage({ type: 'start', width, height, fps: opts.fps, loop: opts.loop });
+    try {
+      worker.postMessage({ type: 'start', width, height, fps: opts.fps, loop: opts.loop });
+    } catch (err) {
+      fail(err);
+    }
   });
 }
