@@ -1,0 +1,15 @@
+services:
+  lumena:
+    build: .
+    container_name: lumena
+    ports:
+      - "8000:8000"
+    environment:
+      LUMENA_BRAND_NAME: ${LUMENA_BRAND_NAME:-Lumena}
+      DATABASE_URL: ${DATABASE_URL:-sqlite+aiosqlite:////app/lumena_data/lumena.db}
+      DATA_DIR: /app/lumena_data
+      MAX_GUEST_UPLOAD_MB: ${MAX_GUEST_UPLOAD_MB:-10}
+      MAX_USER_UPLOAD_MB: ${MAX_USER_UPLOAD_MB:-50}
+    volumes:
+      - ./lumena_data:/app/lumena_data
+    restart: unless-stopped

@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: lumena-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lumena}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lumena}
+      POSTGRES_DB: ${POSTGRES_DB:-lumena}
+    volumes:
+      - lumena_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lumena} -d ${POSTGRES_DB:-lumena}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  lumena:
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-lumena}:${POSTGRES_PASSWORD:-lumena}@postgres:5432/${POSTGRES_DB:-lumena}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  lumena_pgdata:
