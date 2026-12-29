@@ -1,0 +1,31 @@
+ISO3,Country,Region,Year,Renewable_Share_Pct
+NOR,Norway,Europe,2024,98.4
+ISL,Iceland,Europe,2024,99.9
+BRA,Brazil,Americas,2024,89.1
+NZL,New Zealand,Oceania,2024,87.3
+CAN,Canada,Americas,2024,68.2
+SWE,Sweden,Europe,2024,69.5
+DNK,Denmark,Europe,2024,84.6
+DEU,Germany,Europe,2024,57.8
+GBR,United Kingdom,Europe,2024,48.2
+ESP,Spain,Europe,2024,55.1
+FRA,France,Europe,2024,28.9
+ITA,Italy,Europe,2024,43.4
+CHN,China,Asia,2024,33.6
+USA,United States,Americas,2024,24.2
+IND,India,Asia,2024,22.8
+JPN,Japan,Asia,2024,26.1
+KOR,South Korea,Asia,2024,10.5
+AUS,Australia,Oceania,2024,39.4
+ZAF,South Africa,Africa,2024,13.1
+KEN,Kenya,Africa,2024,88.7
+MEX,Mexico,Americas,2024,25.4
+ARG,Argentina,Americas,2024,32.0
+CHL,Chile,Americas,2024,64.8
+SAU,Saudi Arabia,Asia,2024,3.2
+IDN,Indonesia,Asia,2024,19.4
+VNM,Vietnam,Asia,2024,45.2
+NGA,Nigeria,Africa,2024,22.6
+EGY,Egypt,Africa,2024,12.4
+TUR,Turkey,Europe,2024,44.1
+POL,Poland,Europe,2024,29.5

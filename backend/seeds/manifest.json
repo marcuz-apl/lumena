@@ -1,0 +1,288 @@
+{
+  "templates": [
+    {
+      "slug": "bar-chart-race",
+      "name": "Bar Chart Race",
+      "category": "races",
+      "description": "Animate changing rankings over time with smooth overtaking motion and a bold period watermark.",
+      "supports_animation": true,
+      "variants_json": [
+        {"id": "horizontal-race", "label": "Horizontal Race"},
+        {"id": "ranked-snapshot", "label": "Ranked Snapshot"}
+      ],
+      "default_config_json": {
+        "variant": "horizontal-race",
+        "palette": "editorial",
+        "themeMode": "light",
+        "maxBars": 12,
+        "durationSec": 14,
+        "missingMode": "carry-forward",
+        "showWatermark": true
+      },
+      "sort_order": 1
+    },
+    {
+      "slug": "line-chart-race",
+      "name": "Line Chart Race",
+      "category": "line-bar-pie",
+      "description": "Reveal multi-series trajectories over time with direct end-of-line labels and area shading.",
+      "supports_animation": true,
+      "variants_json": [
+        {"id": "animated-race", "label": "Animated Race"},
+        {"id": "multi-line", "label": "Multi-Line"},
+        {"id": "area", "label": "Area"}
+      ],
+      "default_config_json": {
+        "variant": "animated-race",
+        "palette": "okabe-ito",
+        "themeMode": "light",
+        "durationSec": 10,
+        "showWatermark": true
+      },
+      "sort_order": 2
+    },
+    {
+      "slug": "animated-bubble",
+      "name": "Animated Bubble Chart",
+      "category": "relationships",
+      "description": "Explore multi-variable relationships across X, Y, bubble size, and time in Gapminder style.",
+      "supports_animation": true,
+      "variants_json": [
+        {"id": "gapminder-bubble", "label": "Gapminder Time Bubble"},
+        {"id": "static-scatter", "label": "Static Scatter"}
+      ],
+      "default_config_json": {
+        "variant": "gapminder-bubble",
+        "palette": "old-gold-navy",
+        "themeMode": "light",
+        "xScale": "log",
+        "durationSec": 12,
+        "showWatermark": true
+      },
+      "sort_order": 3
+    },
+    {
+      "slug": "choropleth-map",
+      "name": "World Choropleth Map",
+      "category": "maps",
+      "description": "Shade countries with a sequential color ramp on Natural Earth geometry with zoom and tooltips.",
+      "supports_animation": true,
+      "variants_json": [
+        {"id": "world-static", "label": "World Natural Earth"},
+        {"id": "world-time-slider", "label": "Time-Slider Choropleth"}
+      ],
+      "default_config_json": {
+        "variant": "world-static",
+        "palette": "viridis",
+        "themeMode": "light",
+        "showWatermark": true
+      },
+      "sort_order": 4
+    },
+    {
+      "slug": "treemap-hierarchy",
+      "name": "Treemap & Packed Circles",
+      "category": "hierarchies",
+      "description": "Display nested proportional parts-of-a-whole with clear group headers and share breakdowns.",
+      "supports_animation": false,
+      "variants_json": [
+        {"id": "squarified-treemap", "label": "Squarified Treemap"},
+        {"id": "packed-circles", "label": "Packed Circles"}
+      ],
+      "default_config_json": {
+        "variant": "squarified-treemap",
+        "palette": "warm-sunset",
+        "themeMode": "light",
+        "showWatermark": true
+      },
+      "sort_order": 5
+    },
+    {
+      "slug": "ranked-bar",
+      "name": "Ranked Bar, Column & Donut",
+      "category": "line-bar-pie",
+      "description": "Compare categories cleanly across horizontal bars, vertical columns, stacked bars, or donut rings.",
+      "supports_animation": true,
+      "variants_json": [
+        {"id": "horizontal-bar", "label": "Horizontal Bar"},
+        {"id": "vertical-column", "label": "Vertical Column"},
+        {"id": "stacked-bar", "label": "Stacked Bar"},
+        {"id": "donut-pie", "label": "Donut / Pie"}
+      ],
+      "default_config_json": {
+        "variant": "horizontal-bar",
+        "palette": "old-gold-navy",
+        "themeMode": "light",
+        "maxBars": 12,
+        "durationSec": 4,
+        "showWatermark": true
+      },
+      "sort_order": 6
+    }
+  ],
+  "showcases": [
+    {
+      "dataset_id": "00000000-0000-4000-8000-000000000101",
+      "dataset_slug": "go-champions-1980-2026",
+      "viz_id": "00000000-0000-4000-8000-000000000201",
+      "viz_slug": "east-asian-go-champions-1980-2026",
+      "title": "East Asian Professional Go Champions (1980-2026)",
+      "subtitle": "Cumulative major international Go championships across South Korea, China, Japan, and Taiwan",
+      "template_slug": "bar-chart-race",
+      "filename": "go-champions-1980-2026.csv",
+      "source_name": "Wikipedia / Go4Go",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_top_title_holders_in_Go",
+      "is_featured": true,
+      "column_mapping_json": {"entity": "Player", "group": "Country"},
+      "config_json": {
+        "variant": "horizontal-race",
+        "title": "East Asian Professional Go Champions (1980-2026)",
+        "subtitle": "Cumulative major international titles by player",
+        "sourceName": "Source: Wikipedia / Go4Go",
+        "palette": "old-gold-navy",
+        "themeMode": "light",
+        "maxBars": 12,
+        "valueSuffix": " titles",
+        "durationSec": 14,
+        "missingMode": "carry-forward",
+        "showWatermark": true
+      }
+    },
+    {
+      "dataset_id": "00000000-0000-4000-8000-000000000102",
+      "dataset_slug": "covid-19-waves-2020-2023",
+      "viz_id": "00000000-0000-4000-8000-000000000202",
+      "viz_slug": "global-covid-19-vaccination-milestones-2020-2023",
+      "title": "Global COVID-19 Vaccination Milestones (2020-2023)",
+      "subtitle": "Share of population with complete primary series by WHO region",
+      "template_slug": "line-chart-race",
+      "filename": "covid-19-waves-2020-2023.csv",
+      "source_name": "World Health Organization (WHO)",
+      "source_url": "https://data.who.int/dashboards/covid19/vaccines",
+      "is_featured": false,
+      "column_mapping_json": {"entity": "Region", "time": "Quarter", "value": "Vaccinated_Pct"},
+      "config_json": {
+        "variant": "animated-race",
+        "title": "Global COVID-19 Vaccination Milestones (2020-2023)",
+        "subtitle": "Complete primary vaccination coverage (%) across WHO regions",
+        "sourceName": "Source: World Health Organization (WHO)",
+        "palette": "okabe-ito",
+        "themeMode": "light",
+        "valueSuffix": "%",
+        "durationSec": 10,
+        "showWatermark": true
+      }
+    },
+    {
+      "dataset_id": "00000000-0000-4000-8000-000000000103",
+      "dataset_slug": "health-vs-wealth-1960-2025",
+      "viz_id": "00000000-0000-4000-8000-000000000203",
+      "viz_slug": "health-vs-wealth-across-nations-1960-2025",
+      "title": "Health vs. Wealth Across Nations (1960-2025)",
+      "subtitle": "Life expectancy vs. GDP per capita sized by population",
+      "template_slug": "animated-bubble",
+      "filename": "health-vs-wealth-1960-2025.csv",
+      "source_name": "World Bank / WHO",
+      "source_url": "https://data.worldbank.org/",
+      "is_featured": false,
+      "column_mapping_json": {
+        "entity": "Country",
+        "group": "Region",
+        "time": "Year",
+        "x": "GDP_Per_Capita",
+        "y": "Life_Expectancy",
+        "size": "Population"
+      },
+      "config_json": {
+        "variant": "gapminder-bubble",
+        "title": "Health vs. Wealth Across Nations (1960-2025)",
+        "subtitle": "GDP per capita (PPP USD) vs. life expectancy (years)",
+        "sourceName": "Source: World Bank / WHO",
+        "palette": "editorial",
+        "themeMode": "light",
+        "xScale": "log",
+        "durationSec": 12,
+        "showWatermark": true
+      }
+    },
+    {
+      "dataset_id": "00000000-0000-4000-8000-000000000104",
+      "dataset_slug": "renewable-electricity-by-country",
+      "viz_id": "00000000-0000-4000-8000-000000000204",
+      "viz_slug": "global-renewable-electricity-share",
+      "title": "Global Renewable Electricity Share by Country",
+      "subtitle": "Percentage of electricity generated from renewable sources (2024)",
+      "template_slug": "choropleth-map",
+      "filename": "renewable-electricity-by-country.csv",
+      "source_name": "Our World in Data / World Bank",
+      "source_url": "https://ourworldindata.org/renewable-energy",
+      "is_featured": false,
+      "column_mapping_json": {
+        "region": "ISO3",
+        "entity": "Country",
+        "value": "Renewable_Share_Pct",
+        "time": "Year"
+      },
+      "config_json": {
+        "variant": "world-static",
+        "title": "Global Renewable Electricity Share by Country",
+        "subtitle": "Share of total electricity generation from hydro, wind, solar, and geothermal (%)",
+        "sourceName": "Source: Our World in Data / World Bank",
+        "palette": "viridis",
+        "themeMode": "light",
+        "valueSuffix": "%",
+        "showWatermark": true
+      }
+    },
+    {
+      "dataset_id": "00000000-0000-4000-8000-000000000105",
+      "dataset_slug": "world-gdp-hierarchy",
+      "viz_id": "00000000-0000-4000-8000-000000000205",
+      "viz_slug": "world-gdp-by-region-and-country",
+      "title": "World GDP by Region & Country",
+      "subtitle": "Nominal GDP (billions USD) grouped by geographic region",
+      "template_slug": "treemap-hierarchy",
+      "filename": "world-gdp-hierarchy.csv",
+      "source_name": "IMF / World Bank",
+      "source_url": "https://www.imf.org/external/datamapper/",
+      "is_featured": false,
+      "column_mapping_json": {"group": "Region", "entity": "Country", "value": "GDP_Billions_USD"},
+      "config_json": {
+        "variant": "squarified-treemap",
+        "title": "World GDP by Region & Country",
+        "subtitle": "Nominal economic output in billions USD",
+        "sourceName": "Source: IMF / World Bank",
+        "palette": "warm-sunset",
+        "themeMode": "light",
+        "valuePrefix": "$",
+        "valueSuffix": "B",
+        "showWatermark": true
+      }
+    },
+    {
+      "dataset_id": "00000000-0000-4000-8000-000000000106",
+      "dataset_slug": "summer-olympic-medals",
+      "viz_id": "00000000-0000-4000-8000-000000000206",
+      "viz_slug": "all-time-summer-olympic-medal-leaders",
+      "title": "All-Time Summer Olympic Medal Leaders",
+      "subtitle": "Total medals won across modern Summer Olympic Games",
+      "template_slug": "ranked-bar",
+      "filename": "summer-olympic-medals.csv",
+      "source_name": "IOC / Wikipedia",
+      "source_url": "https://en.wikipedia.org/wiki/All-time_Olympic_Games_medal_table",
+      "is_featured": false,
+      "column_mapping_json": {"entity": "Country", "value": "Total", "group": "Continent"},
+      "config_json": {
+        "variant": "horizontal-bar",
+        "title": "All-Time Summer Olympic Medal Leaders",
+        "subtitle": "Cumulative Summer Olympic medals by delegation",
+        "sourceName": "Source: IOC / Wikipedia",
+        "palette": "old-gold-navy",
+        "themeMode": "light",
+        "maxBars": 12,
+        "durationSec": 3,
+        "showWatermark": true
+      }
+    }
+  ]
+}
