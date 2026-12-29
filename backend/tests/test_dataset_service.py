@@ -1,5 +1,6 @@
 import io
 from pathlib import Path
+import zipfile
 from openpyxl import Workbook
 import pytest
 from starlette.datastructures import UploadFile
@@ -63,3 +64,48 @@ async def test_streaming_upload_size_limit():
     with pytest.raises(DatasetValidationError) as exc:
         await read_upload_bounded(upload, max_bytes=1024)
     assert exc.value.status_code == 413
+
+
+def test_malformed_xlsx_nul_csv_and_missing_file(tmp_path: Path):
+    # Completely invalid xlsx bytes
+    with pytest.raises(DatasetValidationError) as exc_bad_xlsx:
+        parse_dataset_bytes(b"not-an-xlsx", "xlsx")
+    assert exc_bad_xlsx.value.status_code == 400
+
+    # Valid xlsx container with corrupt worksheet XML (triggers lazy XML parse failure in iter_rows)
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["A", "B"])
+    ws.append([1, 2])
+    valid_buf = io.BytesIO()
+    wb.save(valid_buf)
+    corrupt_buf = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(valid_buf.getvalue()), "r") as zin, zipfile.ZipFile(
+        corrupt_buf, "w", zipfile.ZIP_DEFLATED
+    ) as zout:
+        for item in zin.infolist():
+            data = (
+                b'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                b'<dimension ref="A1:B2"/><sheetData><row></broken>'
+                if item.filename.startswith("xl/worksheets/")
+                else zin.read(item.filename)
+            )
+            zout.writestr(item, data)
+    with pytest.raises(DatasetValidationError) as exc_corrupt_ws:
+        parse_dataset_bytes(corrupt_buf.getvalue(), "xlsx")
+    assert exc_corrupt_ws.value.status_code == 400
+
+    # NUL byte in CSV is rejected with 400
+    with pytest.raises(DatasetValidationError) as exc_nul_csv:
+        parse_dataset_bytes(b"col1,col2\n\x00val,1\n", "csv")
+    assert exc_nul_csv.value.status_code == 400
+
+    # Oversized field triggers csv.Error and is converted to 400
+    with pytest.raises(DatasetValidationError) as exc_csv_err:
+        parse_dataset_bytes(b"col1\n" + b"x" * 140000, "csv")
+    assert exc_csv_err.value.status_code == 400
+
+    # Missing file on disk returns 404
+    with pytest.raises(DatasetValidationError) as exc_missing:
+        load_dataset_file(tmp_path, "missing.csv", "csv")
+    assert exc_missing.value.status_code == 404

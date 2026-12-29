@@ -114,8 +114,13 @@ def _parse_delimited(raw: bytes, delimiter: str) -> tuple[list[str], list[dict[s
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = raw.decode("latin-1")
+    if "\x00" in text:
+        raise DatasetValidationError("Delimited file contains invalid NUL bytes.", 400)
     reader = csv.reader(io.StringIO(text), delimiter=delimiter)
-    raw_rows = [row for row in reader if any(cell.strip() != "" for cell in row)]
+    try:
+        raw_rows = [row for row in reader if any(cell.strip() != "" for cell in row)]
+    except csv.Error as exc:
+        raise DatasetValidationError(f"Malformed delimited file: {exc}", 400) from exc
     if not raw_rows:
         raise DatasetValidationError("Uploaded file contains no data rows.", 400)
     headers = [h.strip() or f"Column_{idx + 1}" for idx, h in enumerate(raw_rows[0])]
@@ -159,7 +164,17 @@ def _parse_xlsx(raw: bytes) -> tuple[list[str], list[dict[str, Any]]]:
         raise DatasetValidationError(f"Unable to read Excel workbook: {exc}", 400) from exc
     try:
         ws = wb.active
-        all_rows = [list(r) for r in ws.iter_rows(values_only=True) if any(v is not None and str(v).strip() != "" for v in r)]
+        if ws is None:
+            raise DatasetValidationError("Excel workbook has no active worksheet.", 400)
+        all_rows = [
+            list(r)
+            for r in ws.iter_rows(values_only=True)
+            if any(v is not None and str(v).strip() != "" for v in r)
+        ]
+    except DatasetValidationError:
+        raise
+    except Exception as exc:
+        raise DatasetValidationError(f"Unable to read Excel worksheet: {exc}", 400) from exc
     finally:
         wb.close()
     if not all_rows:
