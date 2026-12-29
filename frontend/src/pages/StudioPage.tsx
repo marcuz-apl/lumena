@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import { CanvasStage } from '../components/CanvasStage';
 import { DataStage } from '../components/studio/DataStage';
+import { ExportModal } from '../components/studio/ExportModal';
 import { InspectorPanel } from '../components/studio/InspectorPanel';
 import { StudioTopBar } from '../components/studio/StudioTopBar';
 import { getTemplate, switchTemplatePreservingContext } from '../engine/registry';
@@ -130,12 +131,15 @@ export function StudioPage() {
         />
       </div>
 
-      {/* ExportModal wired in Task 14 */}
-      {exportOpen && (
-        <div data-testid="export-placeholder" className="hidden">
-          {currentT}
-        </div>
-      )}
+      <ExportModal
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        template={template}
+        prepared={prepared}
+        config={config}
+        currentT={currentT}
+        aspectRatio={aspectRatio}
+      />
     </div>
   );
 }
