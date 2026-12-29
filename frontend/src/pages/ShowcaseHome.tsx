@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, Play, Sparkles } from 'lucide-react';
+import { ArrowRight, Download, Eye, Layers, Lock, Play, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
@@ -66,51 +66,77 @@ export function ShowcaseHome() {
   }, [heroTemplate, heroTable, heroDetail, heroConfig]);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <section className="grid gap-8 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm lg:grid-cols-12 lg:p-8">
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+      {/* Bright Luminous Hero Section */}
+      <section className="relative overflow-hidden rounded-3xl border border-sky-200/80 bg-gradient-to-br from-white via-sky-50/70 to-amber-50/60 p-6 shadow-md shadow-sky-900/5 lg:grid lg:grid-cols-12 lg:gap-10 lg:p-10">
         <div className="flex flex-col justify-center lg:col-span-5">
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#003057]/10 px-3 py-1 text-xs font-semibold text-[#003057]">
-            <Sparkles className="h-3.5 w-3.5 text-[#B3A369]" />
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-semibold text-sky-700 shadow-2xs">
+            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
             Featured Animated Showcase
           </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+
+          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.6rem]">
             {heroDetail?.visualization.title ?? 'East Asian Professional Go Champions (1980-2026)'}
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-600">
+
+          <p className="mt-3.5 text-sm leading-relaxed text-slate-600 sm:text-base">
             {heroDetail?.visualization.subtitle ??
-              'Explore interactive and animated stories powered by curated open data—or drop in your own spreadsheet and export PNG, SVG, GIF, or MP4 for free.'}
+              'Turn spreadsheets into luminous, animated data stories. Explore curated open datasets or bring your own CSV/XLSX and export PNG, SVG, GIF, or MP4 for free.'}
           </p>
+
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               to={`/v/${heroDetail?.visualization.slug ?? 'east-asian-go-champions-1980-2026'}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#003057] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#00457c]"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-sky-600/25 transition hover:from-sky-500 hover:to-blue-500"
             >
               <Play className="h-4 w-4" />
               Watch Full Stage
             </Link>
             <Link
               to={`/studio/remix/${heroDetail?.visualization.slug ?? 'east-asian-go-champions-1980-2026'}`}
-              className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-stone-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-2xs transition hover:border-sky-300 hover:text-sky-700"
             >
               Remix with Your Data
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+
+          <div className="mt-7 grid grid-cols-3 gap-3 border-t border-sky-200/70 pt-5 text-xs text-slate-600">
+            <div className="flex items-center gap-1.5 font-medium">
+              <Layers className="h-4 w-4 shrink-0 text-sky-600" />
+              <span>6 Templates</span>
+            </div>
+            <div className="flex items-center gap-1.5 font-medium">
+              <Lock className="h-4 w-4 shrink-0 text-emerald-600" />
+              <span>Local Privacy</span>
+            </div>
+            <div className="flex items-center gap-1.5 font-medium">
+              <Download className="h-4 w-4 shrink-0 text-amber-600" />
+              <span>Free Export</span>
+            </div>
+          </div>
         </div>
-        <div className="lg:col-span-7">
-          <CanvasStage
-            template={heroTemplate}
-            prepared={heroPrepared}
-            config={heroConfig}
-            autoPlay
-            compactHeight={360}
-          />
+
+        <div className="mt-8 lg:col-span-7 lg:mt-0">
+          <div className="rounded-2xl bg-white p-2 shadow-lg shadow-sky-900/10 ring-1 ring-sky-100">
+            <CanvasStage
+              template={heroTemplate}
+              prepared={heroPrepared}
+              config={heroConfig}
+              autoPlay
+              compactHeight={370}
+            />
+          </div>
         </div>
       </section>
 
-      <section className="mt-10">
+      {/* Curated Showcase Gallery */}
+      <section className="mt-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-xl font-bold text-slate-900">Curated Showcase Gallery</h2>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">Curated Showcase Gallery</h2>
+            <p className="mt-1 text-sm text-slate-500">Explore live visualizations or remix any dataset inside the Studio.</p>
+          </div>
           <div className="flex flex-wrap gap-1.5">
             {CATEGORIES.map((cat) => (
               <button
@@ -119,8 +145,8 @@ export function ShowcaseHome() {
                 onClick={() => setCategory(cat.id)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   category === cat.id
-                    ? 'bg-[#003057] text-white'
-                    : 'border border-stone-200 bg-white text-slate-700 hover:bg-stone-100'
+                    ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/20'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700'
                 }`}
               >
                 {cat.label}
@@ -133,31 +159,37 @@ export function ShowcaseHome() {
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs transition hover:border-[#003057]/40 hover:shadow-md"
+              className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md hover:shadow-sky-900/5"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500">
-                  <span className="rounded-md bg-stone-100 px-2 py-0.5 text-slate-700">{item.templateName}</span>
+                  <span className="rounded-full bg-sky-50 px-2.5 py-0.5 font-semibold text-sky-700">
+                    {item.templateName}
+                  </span>
                   <span className="tabular-nums inline-flex items-center gap-1">
-                    <Eye className="h-3.5 w-3.5" />
+                    <Eye className="h-3.5 w-3.5 text-slate-400" />
                     {item.viewCount}
                   </span>
                 </div>
-                <h3 className="mt-3 text-base font-bold text-slate-900">{item.title}</h3>
-                {item.subtitle && <p className="mt-1 text-xs leading-relaxed text-slate-600">{item.subtitle}</p>}
+                <h3 className="mt-3 text-base font-bold text-slate-900 transition group-hover:text-sky-700">
+                  {item.title}
+                </h3>
+                {item.subtitle && <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.subtitle}</p>}
               </div>
-              <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-3">
-                <span className="truncate text-[11px] text-slate-500">{item.sourceName ?? 'Curated Open Data'}</span>
+              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5">
+                <span className="truncate text-[11px] font-medium text-slate-400">
+                  {item.sourceName ?? 'Curated Open Data'}
+                </span>
                 <div className="flex gap-2">
                   <Link
                     to={`/v/${item.slug}`}
-                    className="rounded-lg bg-stone-100 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-stone-200"
+                    className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
                   >
                     Explore
                   </Link>
                   <Link
                     to={`/studio/remix/${item.slug}`}
-                    className="rounded-lg bg-[#003057] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#00457c]"
+                    className="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-sky-500"
                   >
                     Remix
                   </Link>

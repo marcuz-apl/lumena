@@ -3,7 +3,7 @@ services:
     build: .
     container_name: lumena
     ports:
-      - "8000:8000"
+      - "4050:4050"
     environment:
       LUMENA_BRAND_NAME: ${LUMENA_BRAND_NAME:-Lumena}
       DATABASE_URL: ${DATABASE_URL:-sqlite+aiosqlite:////app/lumena_data/lumena.db}

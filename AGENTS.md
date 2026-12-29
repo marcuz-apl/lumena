@@ -11,7 +11,7 @@ Read [docs/superpowers/specs/2026-12-29-lumena-phase1-design.md](docs/superpower
 - **Default branch:** Always use `master` (never `main`).
 - **Commit style:** Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`). Keep commits focused and atomic per task.
 - **Keep dependencies minimal:** Prefer standard library and already-installed packages. Never add server-side video/image rendering dependencies (FFmpeg, Pillow, Playwright-as-renderer) — all exports run client-side in the browser.
-- **Single-container default:** Production Docker must run cleanly on port `8000` with SQLite3 and zero external services required.
+- **Single-container default:** Production Docker must run cleanly on port `4050` with SQLite3 and zero external services required.
 
 ---
 
@@ -91,7 +91,7 @@ lumena/
 uv sync --extra dev
 uv run alembic upgrade head
 uv run pytest -v
-uv run uvicorn app.main:app --reload --port 8000
+uv run uvicorn app.main:app --reload --port 4050
 ```
 
 ### Frontend (from `frontend/`)
@@ -100,7 +100,7 @@ npm install
 npm run test          # Vitest unit & component suite
 npm run typecheck     # tsc --noEmit
 npm run build         # Production Vite bundle -> frontend/dist
-npm run dev           # Vite dev server on :5173 (proxies /api -> :8000)
+npm run dev           # Vite dev server on :5173 (proxies /api -> :4050)
 npx playwright test   # E2E verification suite
 ```
 

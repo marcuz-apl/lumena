@@ -1,10 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --lumena-navy: #003057;
-  --lumena-gold: #b3a369;
+  --lumena-primary: #2563eb;
+  --lumena-primary-hover: #1d4ed8;
+  --lumena-sky: #0ea5e9;
+  --lumena-gold: #d97706;
   --lumena-ink: #0f172a;
-  --lumena-paper: #fafaf9;
+  --lumena-paper: #f8fbff;
+}
+
+body {
+  background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 360px, #f8fafc 100%);
+  min-height: 100vh;
 }
 
 .tabular-nums {

@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { ShowcaseHome } from './pages/ShowcaseHome';
 import { ShowcaseViewer } from './pages/ShowcaseViewer';
@@ -8,15 +9,18 @@ import { TemplatePicker } from './pages/TemplatePicker';
 export function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-stone-50 text-slate-900">
+      <div className="flex min-h-screen flex-col text-slate-900">
         <Navbar />
-        <Routes>
-          <Route path="/" element={<ShowcaseHome />} />
-          <Route path="/v/:slug" element={<ShowcaseViewer />} />
-          <Route path="/templates" element={<TemplatePicker />} />
-          <Route path="/studio/:templateSlug" element={<StudioPage />} />
-          <Route path="/studio/remix/:vizSlug" element={<StudioPage />} />
-        </Routes>
+        <div className="flex-1">
+          <Routes>
+            <Route path="/" element={<ShowcaseHome />} />
+            <Route path="/v/:slug" element={<ShowcaseViewer />} />
+            <Route path="/templates" element={<TemplatePicker />} />
+            <Route path="/studio/:templateSlug" element={<StudioPage />} />
+            <Route path="/studio/remix/:vizSlug" element={<StudioPage />} />
+          </Routes>
+        </div>
+        <Footer />
       </div>
     </BrowserRouter>
   );

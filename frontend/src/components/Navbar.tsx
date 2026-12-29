@@ -4,36 +4,39 @@ import { Link, useLocation } from 'react-router-dom';
 export function Navbar() {
   const { pathname } = useLocation();
   const linkCls = (active: boolean) =>
-    `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+    `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
       active
-        ? 'bg-[#003057] text-white'
-        : 'text-slate-700 hover:bg-stone-200/70 hover:text-slate-900'
+        ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/20'
+        : 'text-slate-600 hover:bg-sky-50 hover:text-sky-700'
     }`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 font-bold tracking-tight text-[#003057]">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#003057] text-[#B3A369]">
-            <Sparkles className="h-4 w-4" />
+    <header className="sticky top-0 z-30 border-b border-sky-100 bg-white/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+        <Link to="/" className="group flex items-center gap-2.5 font-bold tracking-tight text-slate-900">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-500/30 transition group-hover:scale-105">
+            <Sparkles className="h-4.5 w-4.5" />
           </span>
-          <span className="text-lg">Lumena</span>
-          <span className="hidden rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-900 sm:inline">
-            Free Open Studio
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xl tracking-tight text-slate-900">Lumena</span>
+            <span className="hidden rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 sm:inline">
+              Free Open Studio
+            </span>
+          </div>
         </Link>
+
         <nav aria-label="Primary" className="flex items-center gap-1.5">
           <Link to="/" className={linkCls(pathname === '/')}>
             <Compass className="h-4 w-4" />
-            Showcase
+            <span className="hidden sm:inline">Showcase</span>
           </Link>
           <Link to="/templates" className={linkCls(pathname === '/templates')}>
             <Layers className="h-4 w-4" />
-            Templates
+            <span className="hidden sm:inline">Templates</span>
           </Link>
           <Link to="/studio/bar-chart-race" className={linkCls(pathname.startsWith('/studio'))}>
             <BarChart3 className="h-4 w-4" />
-            Create
+            <span>Create</span>
           </Link>
         </nav>
       </div>
