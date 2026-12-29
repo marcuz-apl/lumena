@@ -1,5 +1,5 @@
 import { Download, Film, Image, Layers, Sparkles, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { apiClient } from '../../api/client';
 import { exportGifAnimation } from '../../engine/export/gif';
 import { exportVideoAnimation, supportsWebCodecsMp4 } from '../../engine/export/mp4';
@@ -51,6 +51,12 @@ export function ExportModal<TPrepared, TConfig extends SharedTemplateConfig>({
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  useEffect(() => {
+    if (open) {
+      setDurationSec(Math.max(2, Math.min(20, config.durationSec || 8)));
+    }
+  }, [open, config.durationSec]);
+
   if (!open) return null;
 
   const hasWebCodecs = supportsWebCodecsMp4();
@@ -82,9 +88,11 @@ export function ExportModal<TPrepared, TConfig extends SharedTemplateConfig>({
           scale: pngScale,
           transparent,
         });
+        if (abortRef.current !== ac || ac.signal.aborted) return;
         downloadBlob(blob, `${baseName}-${pngScale}x.png`);
       } else if (tab === 'svg') {
         const blob = exportSvgBlob(template, prepared, config, currentT, staticVp);
+        if (abortRef.current !== ac || ac.signal.aborted) return;
         downloadBlob(blob, `${baseName}.svg`);
       } else if (tab === 'mp4') {
         const result = await exportVideoAnimation({
@@ -95,8 +103,13 @@ export function ExportModal<TPrepared, TConfig extends SharedTemplateConfig>({
           fps: mp4Fps,
           durationSec,
           signal: ac.signal,
-          onProgress: (current, total) => setProgress({ current, total }),
+          onProgress: (current, total) => {
+            if (abortRef.current === ac) {
+              setProgress({ current, total });
+            }
+          },
         });
+        if (abortRef.current !== ac || ac.signal.aborted) return;
         downloadBlob(result.blob, `${baseName}.${result.format}`);
       } else if (tab === 'gif') {
         const blob = await exportGifAnimation({
@@ -108,26 +121,32 @@ export function ExportModal<TPrepared, TConfig extends SharedTemplateConfig>({
           durationSec,
           loop: gifLoop,
           signal: ac.signal,
-          onProgress: (current, total) => setProgress({ current, total }),
+          onProgress: (current, total) => {
+            if (abortRef.current === ac) {
+              setProgress({ current, total });
+            }
+          },
         });
+        if (abortRef.current !== ac || ac.signal.aborted) return;
         downloadBlob(blob, `${baseName}.gif`);
       }
 
+      if (abortRef.current !== ac || ac.signal.aborted) return;
       void apiClient.recordVisit({
         eventType: 'export_completed',
         path: window.location.pathname,
         templateSlug: template.slug,
       });
     } catch (err) {
-      if (!ac.signal.aborted) {
+      if (!ac.signal.aborted && abortRef.current === ac) {
         setError(err instanceof Error ? err.message : 'Export failed.');
       }
     } finally {
       if (abortRef.current === ac) {
         abortRef.current = null;
+        setBusy(false);
+        setProgress(null);
       }
-      setBusy(false);
-      setProgress(null);
     }
   };
 
@@ -163,8 +182,12 @@ export function ExportModal<TPrepared, TConfig extends SharedTemplateConfig>({
             <button
               key={id}
               type="button"
-              onClick={() => setTab(id)}
-              className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2 text-xs font-semibold transition ${
+              disabled={busy}
+              onClick={() => {
+                setTab(id);
+                if (id === 'gif') setDurationSec((d) => Math.min(20, d));
+              }}
+              className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                 tab === id ? 'border-[#003057] text-[#003057]' : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >

@@ -210,4 +210,134 @@ describe('ExportModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /Close export modal/i }));
     expect(screen.queryByRole('dialog', { name: /Export visualization/i })).toBeNull();
   });
+
+  it('keeps export #2 busy and progress intact if cancelled export #1 settles later, and disables tabs while busy', async () => {
+    const cfg = barChartRaceTemplate.defaultConfig;
+    const prepared = barChartRaceTemplate.prepareData(
+      barChartRaceTemplate.sampleData,
+      barChartRaceTemplate.autoMapColumns(barChartRaceTemplate.sampleData),
+      cfg
+    );
+
+    let rejectFirst!: (err: Error) => void;
+    let resolveSecond!: (blob: Blob) => void;
+    let callCount = 0;
+
+    vi.spyOn(gifMod, 'exportGifAnimation').mockImplementation((opts) => {
+      callCount += 1;
+      if (callCount === 1) {
+        opts.onProgress?.(1, 10);
+        return new Promise((_resolve, reject) => {
+          rejectFirst = reject;
+        });
+      }
+      opts.onProgress?.(4, 10);
+      return new Promise((resolve) => {
+        resolveSecond = resolve;
+      });
+    });
+    const dlSpy = vi.spyOn(pngSvgMod, 'downloadBlob').mockImplementation(() => {});
+
+    render(
+      <ExportModal
+        open
+        onClose={vi.fn()}
+        template={barChartRaceTemplate}
+        prepared={prepared}
+        config={cfg}
+        currentT={1}
+        aspectRatio="16:9"
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'GIF' }));
+    fireEvent.click(screen.getByRole('button', { name: /Download GIF/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Rendering frame 1 \/ 10/i)).toBeTruthy();
+    });
+    expect((screen.getByRole('button', { name: 'PNG' }) as HTMLButtonElement).disabled).toBe(true);
+
+    // Cancel export #1 while its promise is still pending
+    fireEvent.click(screen.getByRole('button', { name: /Cancel Export/i }));
+
+    // Start export #2 before export #1 settles
+    fireEvent.click(screen.getByRole('button', { name: /Download GIF/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Rendering frame 4 \/ 10/i)).toBeTruthy();
+      expect(screen.getByRole('button', { name: /Cancel Export/i })).toBeTruthy();
+    });
+
+    // Export #1 settles late after cancellation
+    rejectFirst(new Error('GIF export cancelled.'));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // Export #2 must remain busy with its 4 / 10 progress intact
+    expect(screen.getByRole('button', { name: /Cancel Export/i })).toBeTruthy();
+    expect(screen.getByText(/Rendering frame 4 \/ 10/i)).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'PNG' }) as HTMLButtonElement).disabled).toBe(true);
+
+    // Finish export #2 cleanly
+    const gifBlob = new Blob(['gif'], { type: 'image/gif' });
+    resolveSecond(gifBlob);
+    await waitFor(() => {
+      expect(dlSpy).toHaveBeenCalledWith(gifBlob, 'east-asian-professional-go-champions.gif');
+      expect(screen.queryByRole('button', { name: /Cancel Export/i })).toBeNull();
+    });
+  });
+
+  it('syncs durationSec when reopened and clamps duration to 20s when switching from MP4 to GIF', () => {
+    const cfg = { ...barChartRaceTemplate.defaultConfig, durationSec: 12 };
+    const prepared = barChartRaceTemplate.prepareData(
+      barChartRaceTemplate.sampleData,
+      barChartRaceTemplate.autoMapColumns(barChartRaceTemplate.sampleData),
+      cfg
+    );
+
+    const { rerender } = render(
+      <ExportModal
+        open
+        onClose={vi.fn()}
+        template={barChartRaceTemplate}
+        prepared={prepared}
+        config={cfg}
+        currentT={1}
+        aspectRatio="16:9"
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'MP4' }));
+    const mp4Slider = screen.getByRole('slider') as HTMLInputElement;
+    fireEvent.change(mp4Slider, { target: { value: '25' } });
+    expect(screen.getByText(/Duration \(seconds\): 25s/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'GIF' }));
+    expect(screen.getByText(/Duration \(seconds\): 20s/i)).toBeTruthy();
+
+    rerender(
+      <ExportModal
+        open={false}
+        onClose={vi.fn()}
+        template={barChartRaceTemplate}
+        prepared={prepared}
+        config={cfg}
+        currentT={1}
+        aspectRatio="16:9"
+      />
+    );
+    rerender(
+      <ExportModal
+        open
+        onClose={vi.fn()}
+        template={barChartRaceTemplate}
+        prepared={prepared}
+        config={{ ...cfg, durationSec: 10 }}
+        currentT={1}
+        aspectRatio="16:9"
+      />
+    );
+
+    expect(screen.getByText(/Duration \(seconds\): 10s/i)).toBeTruthy();
+  });
 });
