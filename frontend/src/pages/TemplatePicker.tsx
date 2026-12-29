@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CanvasStage } from '../components/CanvasStage';
 import { TEMPLATES } from '../engine/registry';
@@ -13,6 +14,17 @@ const GROUPS: { id: CategoryId; title: string; subtitle: string }[] = [
 ];
 
 export function TemplatePicker() {
+  const preparedBySlug = useMemo(
+    () =>
+      new Map(
+        TEMPLATES.map((tpl) => {
+          const mapping = tpl.autoMapColumns(tpl.sampleData);
+          return [tpl.slug, tpl.prepareData(tpl.sampleData, mapping, tpl.defaultConfig)];
+        })
+      ),
+    []
+  );
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="max-w-2xl">
@@ -32,8 +44,7 @@ export function TemplatePicker() {
               <p className="text-xs text-slate-500">{group.subtitle}</p>
               <div className="mt-4 grid gap-6 md:grid-cols-2">
                 {items.map((tpl) => {
-                  const mapping = tpl.autoMapColumns(tpl.sampleData);
-                  const prepared = tpl.prepareData(tpl.sampleData, mapping, tpl.defaultConfig);
+                  const prepared = preparedBySlug.get(tpl.slug);
                   return (
                     <div key={tpl.slug} className="flex flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
                       <CanvasStage

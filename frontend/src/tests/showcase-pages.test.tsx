@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { CanvasStage } from '../components/CanvasStage';
 import { Navbar } from '../components/Navbar';
 import { barChartRaceTemplate } from '../engine/templates/bar-chart-race';
+import { treemapHierarchyTemplate } from '../engine/templates/treemap-hierarchy';
 import { ShowcaseHome } from '../pages/ShowcaseHome';
 import { ShowcaseViewer } from '../pages/ShowcaseViewer';
 import { TemplatePicker } from '../pages/TemplatePicker';
@@ -190,5 +191,65 @@ describe('ShowcaseHome, ShowcaseViewer & TemplatePicker', () => {
     expect(screen.getByRole('link', { name: /Showcase/i }).getAttribute('href')).toBe('/');
     expect(screen.getByRole('link', { name: /Templates/i }).getAttribute('href')).toBe('/templates');
     expect(screen.getByRole('link', { name: /Create/i }).getAttribute('href')).toBe('/studio/bar-chart-race');
+  });
+
+  it('resets playback state cleanly when CanvasStage switches from animated to static template', () => {
+    const barPrepared = barChartRaceTemplate.prepareData(
+      barChartRaceTemplate.sampleData,
+      barChartRaceTemplate.autoMapColumns(barChartRaceTemplate.sampleData),
+      barChartRaceTemplate.defaultConfig
+    );
+    const treemapPrepared = treemapHierarchyTemplate.prepareData(
+      treemapHierarchyTemplate.sampleData,
+      treemapHierarchyTemplate.autoMapColumns(treemapHierarchyTemplate.sampleData),
+      treemapHierarchyTemplate.defaultConfig
+    );
+    const fakeCtx = { save: vi.fn(), restore: vi.fn(), scale: vi.fn() } as unknown as CanvasRenderingContext2D;
+    const ctxSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fakeCtx);
+    const barRenderSpy = vi.spyOn(barChartRaceTemplate, 'renderFrame').mockImplementation(() => {});
+    const treeRenderSpy = vi.spyOn(treemapHierarchyTemplate, 'renderFrame').mockImplementation(() => {});
+
+    const barConfig = { ...barChartRaceTemplate.defaultConfig, durationSec: 12 };
+    const treeConfig = { ...treemapHierarchyTemplate.defaultConfig, durationSec: 12 };
+
+    try {
+      const { rerender } = render(
+        <CanvasStage
+          template={barChartRaceTemplate}
+          prepared={barPrepared}
+          config={barConfig}
+          autoPlay
+        />
+      );
+      expect(screen.getByRole('button', { name: 'Pause animation' })).toBeTruthy();
+      expect((screen.getByRole('slider', { name: /Animation timeline/i }) as HTMLInputElement).value).toBe('0');
+
+      treeRenderSpy.mockClear();
+      rerender(
+        <CanvasStage
+          template={treemapHierarchyTemplate}
+          prepared={treemapPrepared}
+          config={treeConfig}
+          autoPlay
+        />
+      );
+      expect(treeRenderSpy).toHaveBeenCalled();
+      expect(treeRenderSpy.mock.calls[treeRenderSpy.mock.calls.length - 1][3]).toBe(1);
+
+      rerender(
+        <CanvasStage
+          template={barChartRaceTemplate}
+          prepared={barPrepared}
+          config={barConfig}
+          autoPlay={false}
+        />
+      );
+      expect(screen.getByRole('button', { name: 'Play animation' })).toBeTruthy();
+      expect((screen.getByRole('slider', { name: /Animation timeline/i }) as HTMLInputElement).value).toBe('1000');
+    } finally {
+      barRenderSpy.mockRestore();
+      treeRenderSpy.mockRestore();
+      ctxSpy.mockReturnValue(null);
+    }
   });
 });

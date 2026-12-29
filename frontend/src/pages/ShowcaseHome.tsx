@@ -61,7 +61,7 @@ export function ShowcaseHome() {
   );
   const heroPrepared = useMemo(() => {
     const tbl = heroTable ?? heroTemplate.sampleData;
-    const mapping = heroDetail?.visualization.columnMapping ?? heroTemplate.autoMapColumns(tbl);
+    const mapping = heroTable && heroDetail ? heroDetail.visualization.columnMapping : heroTemplate.autoMapColumns(tbl);
     return heroTemplate.prepareData(tbl, mapping, heroConfig);
   }, [heroTemplate, heroTable, heroDetail, heroConfig]);
 

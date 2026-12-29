@@ -75,6 +75,7 @@ export function CanvasStage<TPrepared, TConfig extends SharedTemplateConfig>({
       },
     });
     controllerRef.current = ctrl;
+    setPlayback(ctrl.getState());
     if (template.supportsAnimation && autoPlay) ctrl.play();
     return () => ctrl.destroy();
   }, [template.slug, template.supportsAnimation, autoPlay]);

@@ -17,6 +17,8 @@ export function ShowcaseViewer() {
   useEffect(() => {
     if (!slug) return;
     let cancelled = false;
+    setDetail(null);
+    setTable(null);
     setError(null);
     apiClient
       .getShowcase(slug)
