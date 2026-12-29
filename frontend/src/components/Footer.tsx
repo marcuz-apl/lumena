@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-sky-100 bg-white">
+    <footer className="mt-16 border-t border-sky-100 bg-white dark:border-slate-800 dark:bg-slate-900/70">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-5">
@@ -28,6 +28,7 @@ export function Footer() {
               <li><Link to="/" className="transition hover:text-sky-600">Showcase Gallery</Link></li>
               <li><Link to="/templates" className="transition hover:text-sky-600">Template Picker</Link></li>
               <li><Link to="/v/east-asian-go-champions-1980-2026" className="transition hover:text-sky-600">Go Champions Race</Link></li>
+              <li><Link to="/admin" className="transition hover:text-sky-600">Admin Preview</Link></li>
             </ul>
           </div>
 

@@ -85,3 +85,45 @@ export interface VisitEventPayload {
 }
 
 export type DataTableResponse = DataTable;
+
+export interface AdminOverviewResponse {
+  readOnly: boolean;
+  brandName: string;
+  version: string;
+  dbDialect: 'sqlite' | 'postgresql' | 'mariadb';
+  maxGuestUploadMb: number;
+  maxUserUploadMb: number;
+  counts: {
+    templates: number;
+    showcases: number;
+    datasets: number;
+    visitLogs: number;
+    totalViews: number;
+  };
+  eventsByType: Record<string, number>;
+  templates: {
+    slug: string;
+    name: string;
+    category: string;
+    enabled: boolean;
+    supportsAnimation: boolean;
+    sortOrder: number;
+  }[];
+  showcases: {
+    slug: string;
+    title: string;
+    templateSlug: string;
+    isFeatured: boolean;
+    viewCount: number;
+    sourceName: string | null;
+  }[];
+  recentVisits: {
+    id: number;
+    eventType: string;
+    path: string;
+    vizSlug: string | null;
+    templateSlug: string | null;
+    sessionHashShort: string | null;
+    createdAt: string;
+  }[];
+}

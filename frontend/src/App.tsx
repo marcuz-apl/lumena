@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { AdminPage } from './pages/AdminPage';
 import { ShowcaseHome } from './pages/ShowcaseHome';
 import { ShowcaseViewer } from './pages/ShowcaseViewer';
 import { StudioPage } from './pages/StudioPage';
@@ -9,7 +10,7 @@ import { TemplatePicker } from './pages/TemplatePicker';
 export function App() {
   return (
     <BrowserRouter>
-      <div className="flex min-h-screen flex-col text-slate-900">
+      <div className="flex min-h-screen flex-col text-slate-900 dark:text-slate-100">
         <Navbar />
         <div className="flex-1">
           <Routes>
@@ -18,6 +19,7 @@ export function App() {
             <Route path="/templates" element={<TemplatePicker />} />
             <Route path="/studio/:templateSlug" element={<StudioPage />} />
             <Route path="/studio/remix/:vizSlug" element={<StudioPage />} />
+            <Route path="/admin" element={<AdminPage />} />
           </Routes>
         </div>
         <Footer />

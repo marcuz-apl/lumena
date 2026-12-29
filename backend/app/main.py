@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import Settings, get_settings
 from app.db.models import Base
 from app.db.session import create_db_engine, create_session_factory
-from app.routers import datasets, events, health, showcases, templates
+from app.routers import admin, datasets, events, health, showcases, templates
 from app.services.seed_loader import seed_database
 
 
@@ -39,6 +39,7 @@ def create_app(settings: Settings | None = None, static_dir: Path | None = None)
     app.include_router(showcases.router)
     app.include_router(datasets.router)
     app.include_router(events.router)
+    app.include_router(admin.router)
 
     frontend_dist = static_dir or (Path(__file__).resolve().parents[1] / "frontend_dist")
     if not frontend_dist.exists():

@@ -1,4 +1,5 @@
 import type {
+  AdminOverviewResponse,
   DataTableResponse,
   HealthResponse,
   ShowcaseDetail,
@@ -25,6 +26,10 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 export const apiClient = {
   getHealth(): Promise<HealthResponse> {
     return requestJson<HealthResponse>('/api/v1/health');
+  },
+
+  getAdminOverview(): Promise<AdminOverviewResponse> {
+    return requestJson<AdminOverviewResponse>('/api/v1/admin/overview');
   },
 
   listTemplates(): Promise<TemplateRecord[]> {

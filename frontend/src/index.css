@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --lumena-primary: #2563eb;
@@ -11,7 +12,13 @@
 
 body {
   background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 360px, #f8fafc 100%);
+  color: #0f172a;
   min-height: 100vh;
+}
+
+.dark body {
+  background: linear-gradient(180deg, #0b1220 0%, #0f172a 360px, #020617 100%);
+  color: #f1f5f9;
 }
 
 .tabular-nums {
