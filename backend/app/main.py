@@ -40,9 +40,9 @@ def create_app(settings: Settings | None = None, static_dir: Path | None = None)
     app.include_router(datasets.router)
     app.include_router(events.router)
 
-    frontend_dist = static_dir or (Path(__file__).resolve().parents[2] / "frontend_dist")
+    frontend_dist = static_dir or (Path(__file__).resolve().parents[1] / "frontend_dist")
     if not frontend_dist.exists():
-        alt = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+        alt = Path(__file__).resolve().parents[2] / "frontend" / "dist"
         if alt.exists():
             frontend_dist = alt
 
