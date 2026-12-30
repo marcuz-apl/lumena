@@ -45,7 +45,7 @@ vi.mock('../api/client', () => ({
         supportsAnimation: false,
       },
     ]),
-    getShowcase: vi.fn().mockResolvedValue({
+    getVisualization: vi.fn().mockResolvedValue({
       visualization: {
         id: 'v1',
         slug: 'east-asian-go-champions-1980-2026',
@@ -59,7 +59,12 @@ vi.mock('../api/client', () => ({
         isCurated: true,
         isFeatured: true,
         viewCount: 13,
+        visibility: 'public',
+        allowEmbed: true,
+        forkedFromId: null,
+        ownerId: null,
         createdAt: '2026-12-29T00:00:00Z',
+        updatedAt: '2026-12-29T00:00:00Z',
       },
       dataset: {
         id: 'd1',
@@ -86,6 +91,8 @@ vi.mock('../api/client', () => ({
         enabled: true,
         sortOrder: 1,
       },
+      forkedFrom: null,
+      isOwner: false,
     }),
     getDatasetData: vi.fn().mockResolvedValue({
       columns: [

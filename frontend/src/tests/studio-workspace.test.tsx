@@ -15,7 +15,7 @@ afterEach(() => {
 
 vi.mock('../api/client', () => ({
   apiClient: {
-    getShowcase: vi.fn(),
+    getVisualization: vi.fn(),
     getDatasetData: vi.fn(),
     recordVisit: vi.fn().mockResolvedValue(undefined),
   },
@@ -84,7 +84,7 @@ describe('StudioPage workspace', () => {
   });
 
   it('loads remix visualization from apiClient on /studio/remix/:vizSlug', async () => {
-    vi.mocked(apiClient.getShowcase).mockResolvedValueOnce({
+    vi.mocked(apiClient.getVisualization).mockResolvedValueOnce({
       visualization: {
         id: 'v1',
         slug: 'east-asian-go-champions-1980-2026',
@@ -98,7 +98,12 @@ describe('StudioPage workspace', () => {
         isCurated: true,
         isFeatured: true,
         viewCount: 10,
+        visibility: 'public',
+        allowEmbed: true,
+        forkedFromId: null,
+        ownerId: null,
         createdAt: '2026-12-29T00:00:00Z',
+        updatedAt: '2026-12-29T00:00:00Z',
       },
       dataset: {
         id: 'd1',
@@ -125,6 +130,8 @@ describe('StudioPage workspace', () => {
         enabled: true,
         sortOrder: 1,
       },
+      forkedFrom: null,
+      isOwner: false,
     });
     vi.mocked(apiClient.getDatasetData).mockResolvedValueOnce({
       columns: [

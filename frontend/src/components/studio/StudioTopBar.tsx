@@ -1,4 +1,4 @@
-import { Download, Eye, Table2 } from 'lucide-react';
+import { CopyPlus, Download, Eye, Save, Table2 } from 'lucide-react';
 import { TEMPLATES } from '../../engine/registry';
 import type { AspectRatioId } from '../../types/template';
 
@@ -12,6 +12,10 @@ interface StudioTopBarProps {
   aspectRatio: AspectRatioId;
   onAspectRatioChange: (ratio: AspectRatioId) => void;
   onOpenExport: () => void;
+  onSave?: () => void;
+  onSaveAsCopy?: () => void;
+  saving?: boolean;
+  isExistingOwned?: boolean;
 }
 
 export function StudioTopBar({
@@ -24,6 +28,10 @@ export function StudioTopBar({
   aspectRatio,
   onAspectRatioChange,
   onOpenExport,
+  onSave,
+  onSaveAsCopy,
+  saving = false,
+  isExistingOwned = false,
 }: StudioTopBarProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5 dark:border-slate-800 dark:bg-[#111827]">
@@ -89,6 +97,30 @@ export function StudioTopBar({
           <option value="9:16">9:16 Vertical</option>
           <option value="responsive">Responsive</option>
         </select>
+
+        {onSave && (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={onSave}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+          >
+            <Save className="h-3.5 w-3.5" />
+            {saving ? 'Saving...' : 'Save'}
+          </button>
+        )}
+
+        {isExistingOwned && onSaveAsCopy && (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={onSaveAsCopy}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <CopyPlus className="h-3.5 w-3.5" />
+            Save Copy
+          </button>
+        )}
 
         <button
           type="button"
