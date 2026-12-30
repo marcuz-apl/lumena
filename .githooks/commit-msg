@@ -18,10 +18,14 @@ printf '%s' "$subject" | grep -Eq "^v${staged_ver} " \
 grep -Eq "^Alfazen-Build:[[:space:]]*v${staged_ver}\+[0-9]{6}[0-9a-z][[:space:]]*$" "$msgfile" \
   || die "missing or mismatched 'Alfazen-Build: v${staged_ver}+<yymmddc>' trailer"
 
-# Validate patch bump rule when HEAD:VERSION exists
-if [ -n "$head_ver" ] && [ "$bump" = "patch" ]; then
-  expected=$(increment_patch "$head_ver")
-  if [ "$staged_ver" != "$expected" ]; then
-    die "feat/fix/perf commits must increment patch in VERSION (${head_ver} -> ${expected}; staged: ${staged_ver})"
+# Validate patch bump rule when HEAD:VERSION exists (feat and fix only; n,p roll over at 9)
+if [ -n "$head_ver" ]; then
+  if [ "$bump" = "patch" ]; then
+    expected=$(increment_patch "$head_ver")
+    if [ "$staged_ver" != "$expected" ]; then
+      die "feat/fix commits must increment VERSION (${head_ver} -> ${expected}; staged: ${staged_ver})"
+    fi
+  elif [ "$staged_ver" != "$head_ver" ]; then
+    die "only feat/fix commits may bump VERSION (keep ${head_ver}; staged: ${staged_ver})"
   fi
 fi

@@ -12,7 +12,7 @@ Read [docs/superpowers/specs/2026-12-29-lumena-phase1-design.md](docs/superpower
 - **Commit style & versioning (`versioning-prefixed`):** Plain `m.n.p` root `VERSION` file + automated `.githooks/` (`git config core.hooksPath .githooks`).
   - Commit subjects are prefixed automatically with `v<m.n.p> ` (no build number in subject), e.g., `v0.1.1 feat: ...`.
   - Build metadata is appended in the `Alfazen-Build: v<m.n.p>+<yymmddc>` trailer (UTC date + daily counter `1`–`9`, `a`–`z`).
-  - Bump patch `p` in `VERSION` and stage it on `feat`/`fix`/`perf` commits (`commit-msg` rejects missing patch bumps); leave `VERSION` unchanged on `docs`/`chore`/`style`/`refactor`/`test`.
+  - Bump `VERSION` and stage it on `feat`/`fix` commits only (`n` and `p` are 1-digit `0`–`9` with base-10 rollover: `0.1.9` → `0.2.0`, `0.9.9` → `1.0.0`). Leave `VERSION` unchanged on `perf`/`docs`/`chore`/`style`/`refactor`/`test` (`commit-msg` enforces both rules).
 - **Keep dependencies minimal:** Prefer standard library and already-installed packages. Never add server-side video/image rendering dependencies (FFmpeg, Pillow, Playwright-as-renderer) — all exports run client-side in the browser.
 - **Single-container default:** Production Docker must run cleanly on port `4050` with SQLite3 and zero external services required.
 
