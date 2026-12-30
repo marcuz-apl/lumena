@@ -25,6 +25,7 @@ export interface TranslationDict {
   navShowcase: string;
   navTemplates: string;
   navCreate: string;
+  navSignIn: string;
   langMenuLabel: string;
   heroBadge: string;
   heroWatchFull: string;
@@ -57,6 +58,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: 'Showcase',
     navTemplates: 'Templates',
     navCreate: 'Create',
+    navSignIn: 'Sign In',
     langMenuLabel: 'Select language',
     heroBadge: 'Featured Animated Showcase',
     heroWatchFull: 'Watch Full Stage',
@@ -88,6 +90,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: 'Galerie',
     navTemplates: 'Modèles',
     navCreate: 'Créer',
+    navSignIn: 'Connexion',
     langMenuLabel: 'Choisir la langue',
     heroBadge: 'Visualisation à la une',
     heroWatchFull: 'Voir en plein écran',
@@ -119,6 +122,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: 'Galería',
     navTemplates: 'Plantillas',
     navCreate: 'Crear',
+    navSignIn: 'Iniciar sesión',
     langMenuLabel: 'Seleccionar idioma',
     heroBadge: 'Visualización destacada',
     heroWatchFull: 'Ver en pantalla completa',
@@ -150,6 +154,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: 'Galerie',
     navTemplates: 'Vorlagen',
     navCreate: 'Erstellen',
+    navSignIn: 'Anmelden',
     langMenuLabel: 'Sprache wählen',
     heroBadge: 'Ausgewählte Animation',
     heroWatchFull: 'Vollansicht öffnen',
@@ -181,6 +186,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: 'Галерея',
     navTemplates: 'Шаблоны',
     navCreate: 'Создать',
+    navSignIn: 'Войти',
     langMenuLabel: 'Выбрать язык',
     heroBadge: 'Избранная анимация',
     heroWatchFull: 'Открыть полностью',
@@ -212,6 +218,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: '精选展厅',
     navTemplates: '模板库',
     navCreate: '开始创作',
+    navSignIn: '登录',
     langMenuLabel: '选择语言',
     heroBadge: '精选动态可视化',
     heroWatchFull: '全屏观看',
@@ -243,6 +250,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: '精選展廳',
     navTemplates: '範本庫',
     navCreate: '開始創作',
+    navSignIn: '登入',
     langMenuLabel: '選擇語言',
     heroBadge: '精選動態視覺化',
     heroWatchFull: '全螢幕觀看',
@@ -274,6 +282,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: 'ショーケース',
     navTemplates: 'テンプレート',
     navCreate: '作成',
+    navSignIn: 'ログイン',
     langMenuLabel: '言語を選択',
     heroBadge: '注目のアニメーション',
     heroWatchFull: 'フル画面で見る',
@@ -305,6 +314,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: '쇼케이스',
     navTemplates: '템플릿',
     navCreate: '만들기',
+    navSignIn: '로그인',
     langMenuLabel: '언어 선택',
     heroBadge: '추천 애니메이션',
     heroWatchFull: '전체 화면 보기',
@@ -336,6 +346,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: 'Galeria',
     navTemplates: 'Modelos',
     navCreate: 'Criar',
+    navSignIn: 'Entrar',
     langMenuLabel: 'Selecionar idioma',
     heroBadge: 'Visualização em destaque',
     heroWatchFull: 'Ver em tela cheia',
@@ -367,6 +378,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     navShowcase: 'Galleria',
     navTemplates: 'Modelli',
     navCreate: 'Crea',
+    navSignIn: 'Accedi',
     langMenuLabel: 'Seleziona lingua',
     heroBadge: 'Visualizzazione in evidenza',
     heroWatchFull: 'Apri a schermo intero',

@@ -12,7 +12,7 @@ describe('LanguageToggle & i18n ordering', () => {
     ]);
   });
 
-  it('places icon-only language button 2nd rightmost in Navbar and switches UI language', () => {
+  it('places Sign In before icon-only language button (2nd rightmost) and switches UI language', () => {
     window.localStorage.clear();
     render(
       <I18nProvider>
@@ -22,11 +22,14 @@ describe('LanguageToggle & i18n ordering', () => {
       </I18nProvider>
     );
 
-    const nav = screen.getByRole('navigation', { name: 'Primary' });
-    const controls = nav.querySelectorAll('a, button');
-    expect(controls[controls.length - 2].getAttribute('aria-haspopup')).toBe('menu');
+    const header = screen.getByRole('banner');
+    const rightGroup = header.firstElementChild?.lastElementChild;
+    const rightButtons = rightGroup?.querySelectorAll('button') ?? [];
+    expect(rightButtons.length).toBe(3); // Sign In, Language, Theme
+    expect(rightButtons[0].textContent).toContain('Sign In');
+    expect(rightButtons[1].getAttribute('aria-haspopup')).toBe('menu');
 
-    fireEvent.click(controls[controls.length - 2]);
+    fireEvent.click(rightButtons[1]);
     const items = screen.getAllByRole('menuitemradio');
     expect(items.map((el) => el.textContent)).toEqual([
       'English',
@@ -44,6 +47,7 @@ describe('LanguageToggle & i18n ordering', () => {
 
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Français' }));
     expect(screen.getByText('Galerie')).toBeTruthy();
+    expect(screen.getByText('Connexion')).toBeTruthy();
     expect(document.documentElement.lang).toBe('fr');
   });
 });
