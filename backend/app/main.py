@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import inspect, text
 
 from app.config import Settings, get_settings
 from app.db.models import Base
@@ -11,6 +12,26 @@ from app.db.session import create_db_engine, create_session_factory
 from app.routers import admin, auth, datasets, embed, events, health, showcases, stories, templates, visualizations
 from app.services.quota_service import QuotaExceededError
 from app.services.seed_loader import seed_database
+
+
+def _ensure_phase2_columns(sync_conn) -> None:
+    """Idempotently add Phase 2 columns on pre-existing Phase 1 databases."""
+    inspector = inspect(sync_conn)
+    if "visualizations" not in inspector.get_table_names():
+        return
+    existing = {col["name"] for col in inspector.get_columns("visualizations")}
+    if "visibility" not in existing:
+        sync_conn.execute(
+            text("ALTER TABLE visualizations ADD COLUMN visibility VARCHAR(24) NOT NULL DEFAULT 'public'")
+        )
+    if "forked_from_id" not in existing:
+        sync_conn.execute(
+            text("ALTER TABLE visualizations ADD COLUMN forked_from_id VARCHAR(36)")
+        )
+    if "allow_embed" not in existing:
+        sync_conn.execute(
+            text("ALTER TABLE visualizations ADD COLUMN allow_embed BOOLEAN NOT NULL DEFAULT TRUE")
+        )
 
 
 def create_app(settings: Settings | None = None, static_dir: Path | None = None) -> FastAPI:
@@ -27,6 +48,7 @@ def create_app(settings: Settings | None = None, static_dir: Path | None = None)
 
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+            await conn.run_sync(_ensure_phase2_columns)
         async with session_factory() as session:
             await seed_database(session, cfg)
         try:
