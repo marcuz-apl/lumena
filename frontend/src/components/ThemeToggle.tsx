@@ -17,10 +17,9 @@ export function ThemeToggle() {
       onClick={cycle}
       title={`Theme: ${LABELS[preference]} (currently ${resolved}). Click to cycle.`}
       aria-label={`Theme mode: ${preference} (${resolved}). Click to switch.`}
-      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-500 dark:hover:text-sky-300"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-sky-300 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-500 dark:hover:text-sky-300"
     >
-      <Icon className="h-3.5 w-3.5" />
-      <span className="hidden capitalize sm:inline">{preference}</span>
+      <Icon className="h-4 w-4" />
     </button>
   );
 }
