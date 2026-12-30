@@ -1,14 +1,49 @@
 import { BarChart3, Compass, Layers, LogIn, Sparkles, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 import { LanguageToggle } from './LanguageToggle';
 import { ThemeToggle } from './ThemeToggle';
 
+type AuthMode = 'signin' | 'forgot' | 'signup';
+
 export function Navbar() {
   const { pathname } = useLocation();
   const { t } = useI18n();
-  const [signInOpen, setSignInOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>('signin');
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!authOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAuthOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [authOpen]);
+
+  const openAuth = () => {
+    setAuthMode('signin');
+    setAuthNotice(null);
+    setAuthOpen(true);
+  };
+
+  const switchMode = (next: AuthMode) => {
+    setAuthMode(next);
+    setAuthNotice(null);
+  };
+
+  const handleAuthSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (authMode === 'forgot') {
+      setAuthNotice('Password reset emails will be enabled when accounts launch in Phase 2.');
+    } else if (authMode === 'signup') {
+      setAuthNotice('Account registration (with the 50 MB upload tier) launches in Phase 2. You can use Lumena free right now with up to 10 MB local files!');
+    } else {
+      setAuthNotice('Account sign-in launches in Phase 2. Explore all showcases and export PNG/SVG/GIF/MP4 free today with no account needed.');
+    }
+  };
 
   const linkCls = (active: boolean) =>
     `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
@@ -16,6 +51,9 @@ export function Navbar() {
         ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/20'
         : 'text-slate-600 hover:bg-sky-50 hover:text-sky-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-sky-300'
     }`;
+
+  const inputCls =
+    'mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white';
 
   return (
     <>
@@ -55,7 +93,7 @@ export function Navbar() {
           <div className="flex items-center gap-2 justify-self-end">
             <button
               type="button"
-              onClick={() => setSignInOpen(true)}
+              onClick={openAuth}
               className="inline-flex h-9 items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/60"
             >
               <LogIn className="h-3.5 w-3.5" />
@@ -67,42 +105,103 @@ export function Navbar() {
         </div>
       </header>
 
-      {signInOpen && (
+      {authOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Sign In"
+          aria-label={authMode === 'forgot' ? 'Forgot Password' : authMode === 'signup' ? 'Sign Up' : t.navSignIn}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
-          onClick={() => setSignInOpen(false)}
+          onClick={() => setAuthOpen(false)}
         >
           <div
             className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-900"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">{t.navSignIn}</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                {authMode === 'forgot' ? 'Forgot Password' : authMode === 'signup' ? 'Sign Up' : t.navSignIn}
+              </h2>
               <button
                 type="button"
-                onClick={() => setSignInOpen(false)}
+                onClick={() => setAuthOpen(false)}
                 aria-label="Close sign in dialog"
                 className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Accounts, saved projects, public share links, and the <strong>50 MB</strong> registered upload tier arrive in <strong>Phase 2</strong>.
-            </p>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              Right now you can explore all showcases, drop files up to 10 MB privately in your browser, and export PNG, SVG, GIF, or MP4 for free—no account required.
-            </p>
-            <button
-              type="button"
-              onClick={() => setSignInOpen(false)}
-              className="mt-5 w-full rounded-xl bg-sky-600 py-2 text-sm font-semibold text-white transition hover:bg-sky-500"
-            >
-              Got it
-            </button>
+
+            <form onSubmit={handleAuthSubmit} className="mt-4 space-y-3.5">
+              {authMode === 'signup' && (
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  Name
+                  <input type="text" required placeholder="Your name" className={inputCls} />
+                </label>
+              )}
+
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                Email
+                <input type="email" required placeholder="you@example.com" className={inputCls} />
+              </label>
+
+              {authMode !== 'forgot' && (
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  Password
+                  <input type="password" required placeholder="••••••••" className={inputCls} />
+                </label>
+              )}
+
+              {authMode === 'signin' && (
+                <div className="flex items-center justify-between pt-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => switchMode('forgot')}
+                    className="font-semibold text-sky-600 hover:underline dark:text-sky-400"
+                  >
+                    Forgot Password?
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchMode('signup')}
+                    className="font-semibold text-sky-600 hover:underline dark:text-sky-400"
+                  >
+                    Sign Up
+                  </button>
+                </div>
+              )}
+
+              {authNotice && (
+                <p
+                  role="status"
+                  className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs leading-relaxed text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200"
+                >
+                  {authNotice}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-sky-500 hover:to-blue-500"
+              >
+                {authMode === 'forgot'
+                  ? 'Send Reset Link'
+                  : authMode === 'signup'
+                    ? 'Create Account'
+                    : t.navSignIn}
+              </button>
+            </form>
+
+            {authMode !== 'signin' && (
+              <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                <button
+                  type="button"
+                  onClick={() => switchMode('signin')}
+                  className="font-semibold text-sky-600 hover:underline dark:text-sky-400"
+                >
+                  Back to {t.navSignIn}
+                </button>
+              </p>
+            )}
           </div>
         </div>
       )}
