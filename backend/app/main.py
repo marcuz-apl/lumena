@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import Settings, get_settings
 from app.db.models import Base
 from app.db.session import create_db_engine, create_session_factory
-from app.routers import admin, auth, datasets, events, health, showcases, templates, visualizations
+from app.routers import admin, auth, datasets, embed, events, health, showcases, stories, templates, visualizations
 from app.services.quota_service import QuotaExceededError
 from app.services.seed_loader import seed_database
 
@@ -62,6 +62,8 @@ def create_app(settings: Settings | None = None, static_dir: Path | None = None)
     app.include_router(templates.router)
     app.include_router(showcases.router)
     app.include_router(visualizations.router)
+    app.include_router(stories.router)
+    app.include_router(embed.router)
     app.include_router(datasets.router)
     app.include_router(events.router)
     app.include_router(admin.router)

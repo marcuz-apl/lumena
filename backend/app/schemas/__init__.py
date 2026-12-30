@@ -204,3 +204,72 @@ class DatasetUploadResponse(CamelModel):
     dataset: UserDatasetOut
     table: DataTableOut
     quota: QuotaSummaryOut
+
+
+class StoryCreateRequest(CamelModel):
+    title: str = Field(min_length=1, max_length=200)
+    description: str | None = None
+    visibility: Literal["private", "unlisted", "public"] = "private"
+    allowEmbed: bool = True
+
+
+class StoryUpdateRequest(CamelModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = None
+    visibility: Literal["private", "unlisted", "public"] | None = None
+    allowEmbed: bool | None = None
+
+
+class StorySlideInput(CamelModel):
+    visualizationId: str = Field(min_length=1, max_length=36)
+    headline: str = Field(min_length=1, max_length=200)
+    caption: str | None = None
+    timelineT: float = 1.0
+    autoplay: bool = False
+    configOverrides: dict[str, Any] = Field(default_factory=dict)
+
+
+class StorySlidesReplaceRequest(CamelModel):
+    slides: list[StorySlideInput]
+
+
+class StorySummaryOut(CamelModel):
+    id: str
+    slug: str
+    title: str
+    description: str | None
+    visibility: str
+    allowEmbed: bool
+    ownerId: str
+    viewCount: int
+    slideCount: int
+    createdAt: datetime
+    updatedAt: datetime
+
+
+class StorySlideOut(CamelModel):
+    id: str
+    sortOrder: int
+    visualizationId: str
+    headline: str
+    caption: str | None
+    timelineT: float
+    autoplay: bool
+    configOverrides: dict[str, Any]
+    inaccessible: bool = False
+    visualization: VisualizationDetailOut | None = None
+
+
+class StoryDetailOut(CamelModel):
+    id: str
+    slug: str
+    title: str
+    description: str | None
+    visibility: str
+    allowEmbed: bool
+    ownerId: str
+    viewCount: int
+    isOwner: bool = False
+    createdAt: datetime
+    updatedAt: datetime
+    slides: list[StorySlideOut]
