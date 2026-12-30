@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import Settings, get_settings
 from app.db.models import Base
 from app.db.session import create_db_engine, create_session_factory
-from app.routers import admin, auth, datasets, events, health, showcases, templates
+from app.routers import admin, auth, datasets, events, health, showcases, templates, visualizations
 from app.services.quota_service import QuotaExceededError
 from app.services.seed_loader import seed_database
 
@@ -36,6 +36,20 @@ def create_app(settings: Settings | None = None, static_dir: Path | None = None)
 
     app = FastAPI(title=cfg.lumena_brand_name, version=cfg.app_version, lifespan=lifespan)
 
+    @app.middleware("http")
+    async def frame_security_headers(request: Request, call_next):
+        response = await call_next(request)
+        path = request.url.path
+        if path == "/embed" or path.startswith("/embed/"):
+            if "x-frame-options" in response.headers:
+                del response.headers["x-frame-options"]
+            response.headers["Content-Security-Policy"] = (
+                f"frame-ancestors {cfg.embed_frame_ancestors}"
+            )
+        else:
+            response.headers["X-Frame-Options"] = "SAMEORIGIN"
+        return response
+
     @app.exception_handler(QuotaExceededError)
     async def quota_exceeded_handler(_request: Request, exc: QuotaExceededError) -> JSONResponse:
         return JSONResponse(
@@ -47,6 +61,7 @@ def create_app(settings: Settings | None = None, static_dir: Path | None = None)
     app.include_router(auth.router)
     app.include_router(templates.router)
     app.include_router(showcases.router)
+    app.include_router(visualizations.router)
     app.include_router(datasets.router)
     app.include_router(events.router)
     app.include_router(admin.router)

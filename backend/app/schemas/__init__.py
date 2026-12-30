@@ -57,7 +57,66 @@ class VisualizationOut(CamelModel):
     isCurated: bool
     isFeatured: bool
     viewCount: int
+    visibility: str = "public"
+    allowEmbed: bool = True
+    forkedFromId: str | None = None
+    ownerId: str | None = None
     createdAt: datetime
+    updatedAt: datetime | None = None
+
+
+class ForkedFromOut(CamelModel):
+    id: str
+    slug: str
+    title: str
+
+
+class VisualizationDetailOut(CamelModel):
+    visualization: VisualizationOut
+    dataset: DatasetOut
+    template: TemplateOut
+    forkedFrom: ForkedFromOut | None = None
+    isOwner: bool = False
+
+
+class VisualizationSummaryOut(CamelModel):
+    id: str
+    slug: str
+    title: str
+    subtitle: str | None
+    templateSlug: str
+    templateName: str
+    category: str
+    datasetId: str
+    visibility: str
+    allowEmbed: bool
+    forkedFromId: str | None = None
+    viewCount: int
+    supportsAnimation: bool
+    createdAt: datetime
+    updatedAt: datetime
+
+
+class VisualizationCreateRequest(CamelModel):
+    title: str = Field(min_length=1, max_length=200)
+    subtitle: str | None = Field(default=None, max_length=300)
+    templateSlug: str = Field(min_length=1, max_length=64)
+    datasetId: str = Field(min_length=1, max_length=36)
+    columnMapping: dict[str, Any] = Field(default_factory=dict)
+    config: dict[str, Any] = Field(default_factory=dict)
+    visibility: Literal["private", "unlisted", "public"] = "private"
+    allowEmbed: bool = True
+
+
+class VisualizationUpdateRequest(CamelModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    subtitle: str | None = Field(default=None, max_length=300)
+    templateSlug: str | None = Field(default=None, min_length=1, max_length=64)
+    datasetId: str | None = Field(default=None, min_length=1, max_length=36)
+    columnMapping: dict[str, Any] | None = None
+    config: dict[str, Any] | None = None
+    visibility: Literal["private", "unlisted", "public"] | None = None
+    allowEmbed: bool | None = None
 
 
 class ShowcaseSummaryOut(CamelModel):
