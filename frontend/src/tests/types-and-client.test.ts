@@ -31,7 +31,9 @@ describe('apiClient', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const list = await apiClient.listShowcases({ category: 'races', featured: true });
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/showcases?category=races&featured=true', undefined);
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/showcases?category=races&featured=true', {
+      credentials: 'same-origin',
+    });
     expect(list).toHaveLength(1);
     expect(list[0].slug).toBe('east-asian-go-champions-1980-2026');
 
@@ -70,17 +72,19 @@ describe('apiClient', () => {
 
     const health = await apiClient.getHealth();
     expect(health.brandName).toBe('Lumena');
-    expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/v1/health', undefined);
+    expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/v1/health', { credentials: 'same-origin' });
 
     await apiClient.listTemplates();
-    expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/v1/templates', undefined);
+    expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/v1/templates', { credentials: 'same-origin' });
 
     await apiClient.listShowcases();
-    expect(fetchMock).toHaveBeenNthCalledWith(3, '/api/v1/showcases', undefined);
+    expect(fetchMock).toHaveBeenNthCalledWith(3, '/api/v1/showcases', { credentials: 'same-origin' });
 
     const data = await apiClient.getDatasetData('ds/1');
     expect(data.detectedShape).toBe('long');
-    expect(fetchMock).toHaveBeenNthCalledWith(4, '/api/v1/datasets/ds%2F1/data', undefined);
+    expect(fetchMock).toHaveBeenNthCalledWith(4, '/api/v1/datasets/ds%2F1/data', {
+      credentials: 'same-origin',
+    });
 
     const file = new File(['a,b\n1,2'], 'sample.csv', { type: 'text/csv' });
     await apiClient.parseDatasetOnServer(file);

@@ -24,12 +24,12 @@ describe('LanguageToggle & i18n ordering', () => {
 
     const header = screen.getByRole('banner');
     const rightGroup = header.firstElementChild?.lastElementChild;
-    const rightButtons = rightGroup?.querySelectorAll('button') ?? [];
-    expect(rightButtons.length).toBe(3); // Sign In, Language, Theme
-    expect(rightButtons[0].textContent).toContain('Sign In');
-    expect(rightButtons[1].getAttribute('aria-haspopup')).toBe('menu');
+    const rightControls = rightGroup?.querySelectorAll('a, button') ?? [];
+    expect(rightControls.length).toBe(3); // Sign In, Language, Theme
+    expect(rightControls[0].textContent).toContain('Sign In');
+    expect(rightControls[1].getAttribute('aria-haspopup')).toBe('menu');
 
-    fireEvent.click(rightButtons[1]);
+    fireEvent.click(rightControls[1]);
     const items = screen.getAllByRole('menuitemradio');
     expect(items.map((el) => el.textContent)).toEqual([
       'English',
