@@ -7,6 +7,7 @@ import { AdminPage } from './pages/AdminPage';
 import { AuthPage } from './pages/AuthPage';
 import { EmbedStoryPage } from './pages/EmbedStoryPage';
 import { EmbedVizPage } from './pages/EmbedVizPage';
+import { LibraryPage } from './pages/LibraryPage';
 import { ShowcaseHome } from './pages/ShowcaseHome';
 import { ShowcaseViewer } from './pages/ShowcaseViewer';
 import { StudioPage } from './pages/StudioPage';
@@ -25,6 +26,7 @@ function AppShell() {
       <Route path="/studio/remix/:vizSlug" element={<StudioPage />} />
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
+      <Route path="/library" element={<LibraryPage />} />
       <Route path="/admin" element={<AdminPage />} />
       <Route path="/embed/story/:slug" element={<EmbedStoryPage />} />
       <Route path="/embed/:slug" element={<EmbedVizPage />} />

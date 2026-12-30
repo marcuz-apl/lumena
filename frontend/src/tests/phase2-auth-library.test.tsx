@@ -6,7 +6,14 @@ import { Navbar } from '../components/Navbar';
 import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { I18nProvider } from '../i18n/I18nContext';
 import { AuthPage } from '../pages/AuthPage';
-import type { AuthResponse } from '../types/api';
+import { LibraryPage } from '../pages/LibraryPage';
+import type {
+  AuthResponse,
+  StoryDetailResponse,
+  StorySummaryRecord,
+  UserDatasetRecord,
+  VisualizationSummaryRecord,
+} from '../types/api';
 
 vi.mock('../api/client', async () => {
   const actual = await vi.importActual<typeof import('../api/client')>('../api/client');
@@ -18,6 +25,15 @@ vi.mock('../api/client', async () => {
       login: vi.fn(),
       register: vi.fn(),
       logout: vi.fn(),
+      listMyVisualizations: vi.fn(),
+      deleteVisualization: vi.fn(),
+      updateVisualization: vi.fn(),
+      listMyStories: vi.fn(),
+      createStory: vi.fn(),
+      deleteStory: vi.fn(),
+      updateStory: vi.fn(),
+      listMyDatasets: vi.fn(),
+      deleteDataset: vi.fn(),
     },
   };
 });
@@ -28,18 +44,87 @@ const SAMPLE_AUTH: AuthResponse = {
     email: 'ada@example.com',
     displayName: 'Ada Lovelace',
     role: 'user',
-    storageUsedBytes: 1024,
+    storageUsedBytes: 5 * 1024 * 1024,
     createdAt: '2026-12-30T00:00:00Z',
   },
   quota: {
     maxFileBytes: 52428800,
-    storageUsedBytes: 1024,
-    maxStorageBytes: 262144000,
+    storageUsedBytes: 5 * 1024 * 1024,
+    maxStorageBytes: 250 * 1024 * 1024,
     visualizationsUsed: 2,
     maxVisualizations: 100,
     storiesUsed: 1,
     maxStories: 50,
   },
+};
+
+const SAMPLE_VIZS: VisualizationSummaryRecord[] = [
+  {
+    id: 'v-1',
+    slug: 'renewable-share-a1b2c3d4',
+    title: 'Renewable Share 2025',
+    subtitle: 'Global share',
+    templateSlug: 'bar-chart-race',
+    templateName: 'Bar Chart Race',
+    category: 'races',
+    datasetId: 'd-1',
+    visibility: 'public',
+    allowEmbed: true,
+    forkedFromId: null,
+    viewCount: 42,
+    supportsAnimation: true,
+    createdAt: '2026-12-30T00:00:00Z',
+    updatedAt: '2026-12-30T01:00:00Z',
+  },
+];
+
+const SAMPLE_STORIES: StorySummaryRecord[] = [
+  {
+    id: 's-1',
+    slug: 'energy-transition-e5f6g7h8',
+    title: 'Energy Transition Deck',
+    description: 'Two slides on solar & wind',
+    visibility: 'unlisted',
+    allowEmbed: true,
+    ownerId: 'u-1',
+    viewCount: 11,
+    slideCount: 3,
+    createdAt: '2026-12-30T00:00:00Z',
+    updatedAt: '2026-12-30T01:00:00Z',
+  },
+];
+
+const SAMPLE_DATASETS: UserDatasetRecord[] = [
+  {
+    id: 'd-1',
+    slug: 'clean-energy-csv',
+    title: 'clean-energy.csv',
+    description: null,
+    sourceName: 'Upload',
+    sourceUrl: null,
+    fileFormat: 'csv',
+    byteSize: 2 * 1024 * 1024,
+    rowCount: 1200,
+    columnSummary: [],
+    visibility: 'private',
+    referenceCount: 1,
+    createdAt: '2026-12-30T00:00:00Z',
+  },
+];
+
+const CREATED_STORY: StoryDetailResponse = {
+  id: 's-2',
+  slug: 'new-story-deadbeef',
+  title: 'My New Story',
+  description: null,
+  visibility: 'private',
+  allowEmbed: true,
+  ownerId: 'u-1',
+  viewCount: 0,
+  isOwner: true,
+  createdAt: '2026-12-30T02:00:00Z',
+  updatedAt: '2026-12-30T02:00:00Z',
+  slides: [],
 };
 
 function AuthProbe() {
@@ -60,7 +145,7 @@ function AuthProbe() {
 
 function LocationProbe() {
   const location = useLocation();
-  return <div data-testid="location-path">{location.pathname}</div>;
+  return <div data-testid="location-path">{`${location.pathname}${location.search}`}</div>;
 }
 
 describe('Phase 2 AuthContext, AuthPage & Navbar', () => {
@@ -198,5 +283,154 @@ describe('Phase 2 AuthContext, AuthPage & Navbar', () => {
     expect(libLink.getAttribute('href')).toBe('/library');
     fireEvent.click(screen.getByRole('button', { name: /sign out/i }));
     await waitFor(() => expect(apiClient.logout).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('Phase 2 LibraryPage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.clear();
+  });
+
+  function mockAuthenticatedLibrary() {
+    vi.mocked(apiClient.getMe).mockResolvedValue(SAMPLE_AUTH);
+    vi.mocked(apiClient.listMyVisualizations).mockResolvedValue(SAMPLE_VIZS);
+    vi.mocked(apiClient.listMyStories).mockResolvedValue(SAMPLE_STORIES);
+    vi.mocked(apiClient.listMyDatasets).mockResolvedValue(SAMPLE_DATASETS);
+  }
+
+  it('redirects unauthenticated visitor from /library to /login?next=%2Flibrary', async () => {
+    vi.mocked(apiClient.getMe).mockRejectedValueOnce(new ApiError('Unauthorized', 401));
+
+    render(
+      <I18nProvider>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/library']}>
+            <Routes>
+              <Route path="/library" element={<LibraryPage />} />
+              <Route path="/login" element={<LocationProbe />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      </I18nProvider>
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId('location-path').textContent).toBe('/login?next=%2Flibrary')
+    );
+  });
+
+  it('displays live Quota Meter bars for storage, visualizations, and data stories', async () => {
+    mockAuthenticatedLibrary();
+
+    render(
+      <I18nProvider>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/library']}>
+            <Routes>
+              <Route path="/library" element={<LibraryPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      </I18nProvider>
+    );
+
+    await waitFor(() => expect(screen.getByText('My Library')).toBeTruthy());
+    expect(screen.getByText('5.0 MB / 250.0 MB')).toBeTruthy();
+    expect(screen.getByText('2 / 100')).toBeTruthy();
+    expect(screen.getByText('1 / 50')).toBeTruthy();
+  });
+
+  it('switches tabs between Visualizations, Data Stories, and Datasets', async () => {
+    mockAuthenticatedLibrary();
+
+    render(
+      <I18nProvider>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/library']}>
+            <Routes>
+              <Route path="/library" element={<LibraryPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      </I18nProvider>
+    );
+
+    await waitFor(() => expect(screen.getByText('Renewable Share 2025')).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('tab', { name: /data stories/i }));
+    expect(screen.getByText('Energy Transition Deck')).toBeTruthy();
+    expect(screen.getByText(/3 slides/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /datasets/i }));
+    expect(screen.getByText('clean-energy.csv')).toBeTruthy();
+    expect(screen.getByText(/1 ref/i)).toBeTruthy();
+  });
+
+  it('creates a new Data Story via createStory and navigates to /stories/<slug>/edit', async () => {
+    mockAuthenticatedLibrary();
+    vi.mocked(apiClient.createStory).mockResolvedValueOnce(CREATED_STORY);
+
+    render(
+      <I18nProvider>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/library']}>
+            <Routes>
+              <Route path="/library" element={<LibraryPage />} />
+              <Route path="/stories/:slug/edit" element={<LocationProbe />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      </I18nProvider>
+    );
+
+    await waitFor(() => expect(screen.getByText('My Library')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: /new data story/i }));
+
+    const titleInput = screen.getByPlaceholderText(/story title/i);
+    fireEvent.change(titleInput, { target: { value: 'My New Story' } });
+    fireEvent.click(screen.getByRole('button', { name: /create story/i }));
+
+    await waitFor(() =>
+      expect(apiClient.createStory).toHaveBeenCalledWith({
+        title: 'My New Story',
+        visibility: 'private',
+      })
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('location-path').textContent).toBe(
+        '/stories/new-story-deadbeef/edit'
+      )
+    );
+  });
+
+  it('displays 409 error banner without removing row when deleting a referenced dataset', async () => {
+    mockAuthenticatedLibrary();
+    vi.mocked(apiClient.deleteDataset).mockRejectedValueOnce(
+      new ApiError('Dataset is still referenced by 1 visualization.', 409)
+    );
+
+    render(
+      <I18nProvider>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/library']}>
+            <Routes>
+              <Route path="/library" element={<LibraryPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      </I18nProvider>
+    );
+
+    await waitFor(() => expect(screen.getByText('My Library')).toBeTruthy());
+    fireEvent.click(screen.getByRole('tab', { name: /datasets/i }));
+    await waitFor(() => expect(screen.getByText('clean-energy.csv')).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: /delete clean-energy\.csv/i }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toMatch(/referenced by 1 visualization/i)
+    );
+    expect(screen.getByText('clean-energy.csv')).toBeTruthy();
   });
 });
