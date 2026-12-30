@@ -43,7 +43,7 @@ export function EmbedStoryPage() {
       .then((res) => {
         if (cancelled) return;
         setStory(res);
-        setActiveIndex(parseSlideHash(location.hash, res.slides.length));
+        setActiveIndex(parseSlideHash(window.location.hash, res.slides.length));
       })
       .catch(() => {
         if (!cancelled) setUnavailable(true);
@@ -52,7 +52,12 @@ export function EmbedStoryPage() {
     return () => {
       cancelled = true;
     };
-  }, [slug, location.hash]);
+  }, [slug]);
+
+  useEffect(() => {
+    if (!story) return;
+    setActiveIndex(parseSlideHash(location.hash, story.slides.length));
+  }, [location.hash, story]);
 
   const activeSlide = story?.slides[activeIndex] ?? null;
 

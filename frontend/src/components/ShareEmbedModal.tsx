@@ -58,7 +58,11 @@ export function ShareEmbedModal({
   }, [origin, kind, slug, showControls, showWatermark, autoplay]);
 
   const snippet = useMemo(() => {
-    const safeTitle = title.replace(/"/g, '&quot;');
+    const safeTitle = title
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
     const option = ASPECT_OPTIONS.find((o) => o.id === aspect) ?? ASPECT_OPTIONS[0];
     if (option.id === 'fixed') {
       return `<iframe src="${embedUrl}" title="${safeTitle}" width="100%" height="${option.height}" style="border:0;border-radius:12px;" loading="lazy" allowfullscreen></iframe>`;
