@@ -130,7 +130,7 @@ export function Footer() {
                   Lumena was built to honor the resilience of completing a Master of Science in Data Analytics at Georgia Tech during the 2019–2022 COVID-19 era—and to give everyone a joyful, open tool for turning numbers into stories.
                 </p>
                 <p className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-center text-xs font-semibold text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200">
-                  100% Free · Client-Side Export · Privacy-First
+                  Lumena v{__APP_VERSION__} · 100% Free · Client-Side Export · Privacy-First
                 </p>
               </div>
             )}
