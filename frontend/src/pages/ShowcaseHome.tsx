@@ -210,8 +210,8 @@ export function ShowcaseHome() {
         </div>
       </section>
 
-      {/* Landing-Page-Only Inline Contact Form + Calgary Google Maps (footer-alfazen: 50:50 square cards) */}
-      <section id="contact" className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+      {/* Landing-Page-Only Inline Contact Form + Calgary Google Maps (footer-alfazen: full-width 50:50 square cards) */}
+      <section id="contact" className="mt-12 grid w-full grid-cols-1 gap-6 md:grid-cols-2">
         <div className="flex aspect-square flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#111827]">
           <div>
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Contact Us</h2>
