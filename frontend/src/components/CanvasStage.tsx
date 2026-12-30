@@ -143,7 +143,7 @@ export function CanvasStage<TPrepared, TConfig extends SharedTemplateConfig>({
         role="img"
         aria-label={`${config.title || template.name}${periodLabel ? ` — ${periodLabel}` : ''}`}
         style={getAspectStyle(aspectRatio, compactHeight)}
-        className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm focus:outline-2 focus:outline-[#003057]"
+        className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm focus:outline-2 focus:outline-sky-500 dark:border-slate-700/80 dark:bg-slate-950"
       >
         <canvas
           ref={canvasRef}

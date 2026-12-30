@@ -157,20 +157,20 @@ export function ExportModal<TPrepared, TConfig extends SharedTemplateConfig>({
       aria-label="Export visualization"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-stone-200 px-5 py-4">
-          <h2 className="text-base font-bold text-slate-900">Export Visualization (100% Free Client-Side)</h2>
+      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-[#111827]">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Export Visualization (100% Free Client-Side)</h2>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Close export modal"
-            className="rounded-lg p-1 text-slate-500 hover:bg-stone-100"
+            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex border-b border-stone-200 px-5 pt-3">
+        <div className="flex border-b border-slate-200 px-5 pt-3 dark:border-slate-800">
           {(
             [
               { id: 'png', label: 'PNG', icon: Image },

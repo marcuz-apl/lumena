@@ -69,20 +69,20 @@ export function ShowcaseViewer() {
   return (
     <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
           <ArrowLeft className="h-4 w-4" />
           Back to Gallery
         </Link>
         <div className="flex items-center gap-3">
           {detail && (
-            <span className="tabular-nums inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+            <span className="tabular-nums inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
               <Eye className="h-3.5 w-3.5" />
               {detail.visualization.viewCount} views
             </span>
           )}
           <Link
             to={`/studio/remix/${slug}`}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#003057] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#00457c]"
+            className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-500 dark:bg-sky-500 dark:hover:bg-sky-400"
           >
             <Wand2 className="h-4 w-4" />
             Remix with Your Data
@@ -93,17 +93,17 @@ export function ShowcaseViewer() {
       <CanvasStage template={template} prepared={prepared} config={config} autoPlay aspectRatio="16:9" />
 
       {detail && (
-        <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-5">
+        <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111827]">
           <div>
-            <h1 className="text-lg font-bold text-slate-900">{detail.visualization.title}</h1>
-            <p className="mt-1 text-sm text-slate-600">{detail.visualization.subtitle}</p>
+            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">{detail.visualization.title}</h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{detail.visualization.subtitle}</p>
           </div>
           {detail.dataset.sourceUrl && (
             <a
               href={detail.dataset.sourceUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               Source: {detail.dataset.sourceName}
               <ExternalLink className="h-3.5 w-3.5" />

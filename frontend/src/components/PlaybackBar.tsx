@@ -26,12 +26,12 @@ export function PlaybackBar({
   onLoopToggle,
 }: PlaybackBarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-2.5 shadow-xs">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-xs dark:border-slate-700/80 dark:bg-slate-900/90">
       <button
         type="button"
         onClick={onToggle}
         aria-label={playing ? 'Pause animation' : 'Play animation'}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#003057] text-white transition hover:bg-[#00457c]"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-sky-600 text-white shadow-sm transition hover:bg-sky-500 dark:bg-sky-500 dark:hover:bg-sky-400"
       >
         {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
       </button>
@@ -43,23 +43,25 @@ export function PlaybackBar({
         max={1000}
         value={Math.round(t * 1000)}
         onChange={(e) => onSeek(Number(e.target.value) / 1000)}
-        className="h-1.5 flex-1 cursor-pointer accent-[#003057]"
+        className="h-1.5 flex-1 cursor-pointer accent-sky-600 dark:accent-sky-400"
       />
 
       {periodLabel && (
-        <span className="tabular-nums min-w-[54px] text-right text-sm font-semibold text-slate-800">
+        <span className="tabular-nums min-w-[54px] text-right text-sm font-semibold text-slate-800 dark:text-slate-100">
           {periodLabel}
         </span>
       )}
 
-      <div className="flex items-center gap-1 rounded-lg bg-stone-100 p-0.5">
+      <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
         {SPEEDS.map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => onSpeedChange(s)}
             className={`tabular-nums rounded-md px-2 py-1 text-xs font-medium transition ${
-              speed === s ? 'bg-white text-[#003057] shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+              speed === s
+                ? 'bg-white text-sky-700 shadow-2xs dark:bg-slate-700 dark:text-sky-300'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
             }`}
           >
             {s}x
@@ -73,7 +75,9 @@ export function PlaybackBar({
         aria-pressed={loop}
         aria-label="Toggle loop"
         className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-          loop ? 'border-[#003057] bg-[#003057]/10 text-[#003057]' : 'border-stone-200 text-slate-500'
+          loop
+            ? 'border-sky-500/50 bg-sky-50 text-sky-700 dark:border-sky-500/50 dark:bg-sky-500/15 dark:text-sky-300'
+            : 'border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400'
         }`}
       >
         <Repeat className="h-3.5 w-3.5" />
