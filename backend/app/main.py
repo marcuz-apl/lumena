@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import Settings, get_settings
 from app.db.models import Base
 from app.db.session import create_db_engine, create_session_factory
-from app.routers import admin, datasets, events, health, showcases, templates
+from app.routers import admin, auth, datasets, events, health, showcases, templates
 from app.services.seed_loader import seed_database
 
 
@@ -35,6 +35,7 @@ def create_app(settings: Settings | None = None, static_dir: Path | None = None)
 
     app = FastAPI(title=cfg.lumena_brand_name, version=cfg.app_version, lifespan=lifespan)
     app.include_router(health.router)
+    app.include_router(auth.router)
     app.include_router(templates.router)
     app.include_router(showcases.router)
     app.include_router(datasets.router)

@@ -99,3 +99,38 @@ class VisitEventOut(CamelModel):
     id: int
     eventType: str
     recorded: bool = True
+
+
+class RegisterRequest(CamelModel):
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    displayName: str = Field(min_length=1, max_length=120)
+
+
+class LoginRequest(CamelModel):
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class UserOut(CamelModel):
+    id: str
+    email: str
+    displayName: str
+    role: str
+    storageUsedBytes: int
+    createdAt: datetime
+
+
+class QuotaSummaryOut(CamelModel):
+    maxFileBytes: int
+    storageUsedBytes: int
+    maxStorageBytes: int
+    visualizationsUsed: int
+    maxVisualizations: int
+    storiesUsed: int
+    maxStories: int
+
+
+class AuthResponse(CamelModel):
+    user: UserOut
+    quota: QuotaSummaryOut
