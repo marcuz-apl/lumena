@@ -6,8 +6,10 @@ import { I18nProvider } from '../i18n/I18nContext';
 import { LOCALES } from '../i18n/translations';
 
 describe('LanguageToggle & i18n ordering', () => {
-  it('lists languages in order: English (default), French, Spanish, German, Russian', () => {
-    expect(LOCALES.map((l) => l.code)).toEqual(['en', 'fr', 'es', 'de', 'ru']);
+  it('lists all 11 LTR languages in order starting with English (default)', () => {
+    expect(LOCALES.map((l) => l.code)).toEqual([
+      'en', 'fr', 'es', 'de', 'ru', 'zh-CN', 'zh-TW', 'ja', 'ko', 'pt', 'it',
+    ]);
   });
 
   it('places icon-only language button 2nd rightmost in Navbar and switches UI language', () => {
@@ -32,6 +34,12 @@ describe('LanguageToggle & i18n ordering', () => {
       'Español',
       'Deutsch',
       'Русский',
+      '简体中文',
+      '繁體中文',
+      '日本語',
+      '한국어',
+      'Português',
+      'Italiano',
     ]);
 
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Français' }));
