@@ -210,20 +210,22 @@ export function ShowcaseHome() {
         </div>
       </section>
 
-      {/* Landing-Page-Only Inline Contact Form + Calgary Google Maps (footer-alfazen) */}
-      <section id="contact" className="mt-12 grid gap-6 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#111827] lg:grid-cols-12 lg:p-8">
-        <div className="lg:col-span-5">
-          <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Contact Us</h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-            Questions, dataset suggestions, or collaboration ideas? Reach Alfazen Inc. in Calgary, Alberta.
-          </p>
+      {/* Landing-Page-Only Inline Contact Form + Calgary Google Maps (footer-alfazen: 50:50 square cards) */}
+      <section id="contact" className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="flex aspect-square flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#111827]">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Contact Us</h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              Questions, dataset suggestions, or collaboration ideas? Reach Alfazen Inc. in Calgary, Alberta.
+            </p>
+          </div>
 
           <form
             onSubmit={(e) => {
               e.preventDefault();
               setContactSent(true);
             }}
-            className="mt-4 space-y-3"
+            className="mt-4 flex flex-1 flex-col gap-3"
           >
             <input
               type="text"
@@ -240,11 +242,10 @@ export function ShowcaseHome() {
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
             <textarea
-              rows={3}
               required
               aria-label="Message"
               placeholder="How can we help?"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
             {contactSent && (
               <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -260,13 +261,13 @@ export function ShowcaseHome() {
           </form>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 lg:col-span-7">
+        <div className="aspect-square overflow-hidden rounded-3xl border border-slate-200/80 shadow-xs dark:border-slate-800">
           <iframe
             title="Alfazen location map — Calgary, AB"
             src="https://maps.google.com/maps?q=Calgary,+AB,+Canada&t=&z=11&ie=UTF8&iwloc=&output=embed"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="h-full min-h-[260px] w-full border-0"
+            className="h-full w-full border-0"
           />
         </div>
       </section>
