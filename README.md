@@ -93,3 +93,9 @@ npx playwright test   # End-to-end tests
   - Commit subjects are prefixed automatically with `v<m.n.p> ` (no build number, no `Alfazen-Build:` trailer).
   - Bump `VERSION` on `feat`/`fix` commits only (`n` and `p` are single-digit `0`–`9` with base-10 rollover: `0.1.9` → `0.2.0`, `0.9.9` → `1.0.0`).
 - **Architecture & invariants:** See [AGENTS.md](AGENTS.md) and [docs/superpowers/specs/2026-12-29-lumena-phase1-design.md](docs/superpowers/specs/2026-12-29-lumena-phase1-design.md).
+
+---
+
+## License
+
+[MIT](LICENSE) © 2026 marcuz-apl
