@@ -10,6 +10,8 @@ import { EmbedVizPage } from './pages/EmbedVizPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { ShowcaseHome } from './pages/ShowcaseHome';
 import { ShowcaseViewer } from './pages/ShowcaseViewer';
+import { StoryEditorPage } from './pages/StoryEditorPage';
+import { StoryViewerPage } from './pages/StoryViewerPage';
 import { StudioPage } from './pages/StudioPage';
 import { TemplatePicker } from './pages/TemplatePicker';
 
@@ -27,6 +29,8 @@ function AppShell() {
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/register" element={<AuthPage mode="register" />} />
       <Route path="/library" element={<LibraryPage />} />
+      <Route path="/stories/:slug/edit" element={<StoryEditorPage />} />
+      <Route path="/stories/:slug" element={<StoryViewerPage />} />
       <Route path="/admin" element={<AdminPage />} />
       <Route path="/embed/story/:slug" element={<EmbedStoryPage />} />
       <Route path="/embed/:slug" element={<EmbedVizPage />} />
