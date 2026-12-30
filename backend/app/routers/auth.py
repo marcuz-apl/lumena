@@ -2,6 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Session as DbSession, User
@@ -59,7 +60,11 @@ async def register(
         storage_used_bytes=0,
     )
     db.add(user)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="An account with this email already exists.")
     await db.refresh(user)
 
     settings = request.app.state.settings
@@ -109,7 +114,7 @@ async def logout(
         session_id = hash_session_token(raw_token)
         await db.execute(delete(DbSession).where(DbSession.id == session_id))
         await db.commit()
-    clear_session_cookie(response)
+    clear_session_cookie(response, request.app.state.settings)
     return {"ok": True}
 
 

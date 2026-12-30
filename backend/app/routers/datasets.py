@@ -221,10 +221,10 @@ async def delete_dataset(
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
     byte_size = ds.byte_size
-    target.unlink(missing_ok=True)
     await db.delete(ds)
     user.storage_used_bytes = max(0, user.storage_used_bytes - byte_size)
     await db.commit()
+    target.unlink(missing_ok=True)
     return {"deleted": True, "id": dataset_id}
 
 

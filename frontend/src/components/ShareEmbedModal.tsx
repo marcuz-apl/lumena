@@ -1,5 +1,5 @@
 import { AlertTriangle, Check, Copy, Link2, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Visibility } from '../types/api';
 
 type EmbedAspect = '16:9' | '4:3' | '1:1' | 'fixed';
@@ -44,6 +44,15 @@ export function ShareEmbedModal({
   const [settingsError, setSettingsError] = useState<string | null>(null);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   const sharePath = kind === 'story' ? `/stories/${slug}` : `/v/${slug}`;
   const shareUrl = `${origin}${sharePath}`;
 
@@ -108,8 +117,12 @@ export function ShareEmbedModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Share and embed ${title}`}
+      onClick={onClose}
     >
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+      <div
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <Link2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />

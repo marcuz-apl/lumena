@@ -149,6 +149,7 @@ export function StudioPage() {
         const uploaded = await apiClient.uploadDataset(file);
         targetDatasetId = uploaded.dataset.id;
         setActiveDatasetId(targetDatasetId);
+        setDataDirty(false);
       }
 
       const payload = {

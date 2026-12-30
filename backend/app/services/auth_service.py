@@ -44,17 +44,17 @@ def verify_password(password: str, stored_hash: str) -> bool:
         p = int(p_str)
         salt = base64.b64decode(salt_b64.encode("ascii"))
         expected = base64.b64decode(hash_b64.encode("ascii"))
+        derived = hashlib.scrypt(
+            password.encode("utf-8"),
+            salt=salt,
+            n=n,
+            r=r,
+            p=p,
+            dklen=len(expected),
+        )
     except (ValueError, TypeError):
         return False
 
-    derived = hashlib.scrypt(
-        password.encode("utf-8"),
-        salt=salt,
-        n=n,
-        r=r,
-        p=p,
-        dklen=len(expected),
-    )
     return hmac.compare_digest(derived, expected)
 
 
@@ -105,12 +105,13 @@ def set_session_cookie(response: Response, raw_token: str, settings: Settings) -
     )
 
 
-def clear_session_cookie(response: Response) -> None:
+def clear_session_cookie(response: Response, settings: Settings | None = None) -> None:
     response.delete_cookie(
         key=SESSION_COOKIE_NAME,
         path="/",
         httponly=True,
         samesite="lax",
+        secure=settings.cookie_secure if settings is not None else False,
     )
 
 

@@ -22,6 +22,9 @@ export function StoryViewerPage() {
   const location = useLocation();
 
   const datasetCacheRef = useRef<Map<string, DataTable>>(new Map());
+  const storyLengthRef = useRef(0);
+  const locationHashRef = useRef(location.hash);
+  locationHashRef.current = location.hash;
   const [story, setStory] = useState<StoryDetailResponse | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeTable, setActiveTable] = useState<DataTable | null>(null);
@@ -40,8 +43,9 @@ export function StoryViewerPage() {
       .getStory(slug)
       .then((res) => {
         if (cancelled) return;
+        storyLengthRef.current = res.slides.length;
         setStory(res);
-        setActiveIndex(parseSlideHash(window.location.hash, res.slides.length));
+        setActiveIndex(parseSlideHash(locationHashRef.current || window.location.hash, res.slides.length));
       })
       .catch(() => {
         if (!cancelled) setUnavailable(true);
@@ -52,11 +56,11 @@ export function StoryViewerPage() {
     };
   }, [slug]);
 
-  // Sync location.hash (#slide=N) to activeIndex
+  // Sync location.hash (#slide=N) to activeIndex without resetting on metadata updates
   useEffect(() => {
-    if (!story) return;
-    setActiveIndex(parseSlideHash(location.hash, story.slides.length));
-  }, [location.hash, story]);
+    if (storyLengthRef.current === 0) return;
+    setActiveIndex(parseSlideHash(location.hash, storyLengthRef.current));
+  }, [location.hash]);
 
   const goToSlide = useCallback(
     (nextIdx: number) => {

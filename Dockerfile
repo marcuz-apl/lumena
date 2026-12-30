@@ -3,6 +3,7 @@ FROM node:22-alpine AS frontend-builder
 WORKDIR /build/frontend
 COPY frontend/package*.json ./
 RUN npm ci
+COPY VERSION /build/VERSION
 COPY frontend/ ./
 RUN mkdir -p public/geo && cp node_modules/world-atlas/countries-110m.json public/geo/world-110m.topojson
 RUN npm run build
@@ -17,6 +18,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 RUN pip install --no-cache-dir uv
 
+COPY VERSION /app/VERSION
 COPY backend/ /app/backend/
 WORKDIR /app/backend
 RUN uv pip install --system --no-cache .
