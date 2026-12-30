@@ -24,6 +24,7 @@ export function ShowcaseHome() {
   const [category, setCategory] = useState<'all' | CategoryId>('all');
   const [heroDetail, setHeroDetail] = useState<ShowcaseDetail | null>(null);
   const [heroTable, setHeroTable] = useState<DataTable | null>(null);
+  const [contactSent, setContactSent] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -206,6 +207,67 @@ export function ShowcaseHome() {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* Landing-Page-Only Inline Contact Form + Calgary Google Maps (footer-alfazen) */}
+      <section id="contact" className="mt-12 grid gap-6 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#111827] lg:grid-cols-12 lg:p-8">
+        <div className="lg:col-span-5">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Contact Us</h2>
+          <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            Questions, dataset suggestions, or collaboration ideas? Reach Alfazen Inc. in Calgary, Alberta.
+          </p>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setContactSent(true);
+            }}
+            className="mt-4 space-y-3"
+          >
+            <input
+              type="text"
+              required
+              aria-label="Your name"
+              placeholder="Your name"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            />
+            <input
+              type="email"
+              required
+              aria-label="Your email"
+              placeholder="you@example.com"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            />
+            <textarea
+              rows={3}
+              required
+              aria-label="Message"
+              placeholder="How can we help?"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            />
+            {contactSent && (
+              <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                Thanks for reaching out! You can also email us directly at info@alfazen.org.
+              </p>
+            )}
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-500 dark:bg-sky-500 dark:hover:bg-sky-400"
+            >
+              Send Message
+            </button>
+          </form>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 lg:col-span-7">
+          <iframe
+            title="Alfazen location map — Calgary, AB"
+            src="https://maps.google.com/maps?q=Calgary,+AB,+Canada&t=&z=11&ie=UTF8&iwloc=&output=embed"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="h-full min-h-[260px] w-full border-0"
+          />
         </div>
       </section>
     </main>

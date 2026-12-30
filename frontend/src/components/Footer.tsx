@@ -1,12 +1,13 @@
 import { Globe, Heart, Linkedin, Mail, Twitter, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 
 type FooterModal = 'disclaimer' | 'tribute' | null;
 
 export function Footer() {
   const { t } = useI18n();
+  const { pathname } = useLocation();
   const [modal, setModal] = useState<FooterModal>(null);
   const year = new Date().getFullYear();
 
@@ -19,14 +20,24 @@ export function Footer() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [modal]);
 
+  const handleContactClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (pathname === '/') {
+      const target = document.getElementById('contact');
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
   const socialBtnCls =
     'inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-sky-300 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-sky-500/60 dark:hover:text-sky-300';
 
   return (
     <>
-      <footer className="mt-10 border-t border-sky-100 bg-white/90 dark:border-slate-800 dark:bg-slate-900/80">
+      <footer className="mt-8 border-t border-sky-100 bg-white/90 dark:border-slate-800 dark:bg-slate-900/80">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-3 px-4 py-4 text-xs text-slate-500 dark:text-slate-400 sm:px-6 md:grid-cols-[1fr_auto_1fr]">
-          {/* Left: Disclaimer, Tribute (+ Admin preview link) */}
+          {/* Left: Disclaimer, Tribute, Contact */}
           <div className="flex items-center justify-center gap-4 md:justify-self-start">
             <button
               type="button"
@@ -44,10 +55,11 @@ export function Footer() {
               Tribute
             </button>
             <Link
-              to="/admin"
-              className="text-slate-400 transition hover:text-sky-600 dark:text-slate-500 dark:hover:text-sky-300"
+              to="/#contact"
+              onClick={handleContactClick}
+              className="font-semibold text-slate-600 transition hover:text-sky-600 dark:text-slate-300 dark:hover:text-sky-300"
             >
-              {t.footerAdminPreview}
+              Contact
             </Link>
           </div>
 
@@ -59,16 +71,16 @@ export function Footer() {
 
           {/* Right: 4 Social Icons */}
           <div className="flex items-center justify-center gap-2 md:justify-self-end">
-            <a href="https://alfazen.ca" target="_blank" rel="noreferrer" aria-label="Website" title="Website" className={socialBtnCls}>
+            <a href="https://alfazen.org" target="_blank" rel="noreferrer" aria-label="Alfazen Website" title="https://alfazen.org" className={socialBtnCls}>
               <Globe className="h-3.5 w-3.5" />
             </a>
-            <a href="mailto:hello@alfazen.ca" aria-label="Email" title="Email" className={socialBtnCls}>
+            <a href="mailto:info@alfazen.org" aria-label="Email info@alfazen.org" title="info@alfazen.org" className={socialBtnCls}>
               <Mail className="h-3.5 w-3.5" />
             </a>
-            <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn" className={socialBtnCls}>
+            <a href="https://www.linkedin.com/in/marcuszou" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn /in/marcuszou" className={socialBtnCls}>
               <Linkedin className="h-3.5 w-3.5" />
             </a>
-            <a href="https://x.com" target="_blank" rel="noreferrer" aria-label="Twitter / X" title="Twitter / X" className={socialBtnCls}>
+            <a href="https://x.com/marcuszou" target="_blank" rel="noreferrer" aria-label="Twitter / X" title="Twitter / X @marcuszou" className={socialBtnCls}>
               <Twitter className="h-3.5 w-3.5" />
             </a>
           </div>
