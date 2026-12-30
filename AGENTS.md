@@ -9,7 +9,10 @@ Read [docs/superpowers/specs/2026-12-29-lumena-phase1-design.md](docs/superpower
 ## 1. Repository Conventions & Git Workflow
 
 - **Default branch:** Always use `master` (never `main`).
-- **Commit style:** Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`). Keep commits focused and atomic per task.
+- **Commit style & versioning (`versioning-prefixed`):** Plain `m.n.p` root `VERSION` file + automated `.githooks/` (`git config core.hooksPath .githooks`).
+  - Commit subjects are prefixed automatically with `v<m.n.p> ` (no build number in subject), e.g., `v0.1.1 feat: ...`.
+  - Build metadata is appended in the `Alfazen-Build: v<m.n.p>+<yymmddc>` trailer (UTC date + daily counter `1`–`9`, `a`–`z`).
+  - Bump patch `p` in `VERSION` and stage it on `feat`/`fix`/`perf` commits (`commit-msg` rejects missing patch bumps); leave `VERSION` unchanged on `docs`/`chore`/`style`/`refactor`/`test`.
 - **Keep dependencies minimal:** Prefer standard library and already-installed packages. Never add server-side video/image rendering dependencies (FFmpeg, Pillow, Playwright-as-renderer) — all exports run client-side in the browser.
 - **Single-container default:** Production Docker must run cleanly on port `4050` with SQLite3 and zero external services required.
 

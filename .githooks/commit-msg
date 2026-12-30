@@ -1,0 +1,27 @@
+#!/bin/sh
+HOOKDIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$HOOKDIR/versionlib.sh"
+
+msgfile=$1
+[ -f "$msgfile" ] || exit 0
+
+staged_ver=$(read_plain_version) || exit 1
+head_ver=$(read_head_version)
+subject=$(grep -v '^#' "$msgfile" | head -n 1)
+bump=$(detect_bump_type "$subject")
+
+# Validate prefix format (must be v<m.n.p> without build number)
+printf '%s' "$subject" | grep -Eq "^v${staged_ver} " \
+  || die "commit subject must start with 'v${staged_ver} ' (no build number in subject)"
+
+# Validate Alfazen-Build trailer matches staged VERSION
+grep -Eq "^Alfazen-Build:[[:space:]]*v${staged_ver}\+[0-9]{6}[0-9a-z][[:space:]]*$" "$msgfile" \
+  || die "missing or mismatched 'Alfazen-Build: v${staged_ver}+<yymmddc>' trailer"
+
+# Validate patch bump rule when HEAD:VERSION exists
+if [ -n "$head_ver" ] && [ "$bump" = "patch" ]; then
+  expected=$(increment_patch "$head_ver")
+  if [ "$staged_ver" != "$expected" ]; then
+    die "feat/fix/perf commits must increment patch in VERSION (${head_ver} -> ${expected}; staged: ${staged_ver})"
+  fi
+fi
