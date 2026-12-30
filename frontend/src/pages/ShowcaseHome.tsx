@@ -210,9 +210,9 @@ export function ShowcaseHome() {
         </div>
       </section>
 
-      {/* Landing-Page-Only Inline Contact Form + Calgary Google Maps (footer-alfazen: full-width 50:50 square cards) */}
+      {/* Landing-Page-Only Inline Contact Form + Calgary Google Maps (footer-alfazen: full-width 50:50 4:3 cards) */}
       <section id="contact" className="mt-12 grid w-full grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="flex aspect-square flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#111827]">
+        <div className="flex aspect-[4/3] flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#111827]">
           <div>
             <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Contact Us</h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
@@ -261,7 +261,7 @@ export function ShowcaseHome() {
           </form>
         </div>
 
-        <div className="aspect-square overflow-hidden rounded-3xl border border-slate-200/80 shadow-xs dark:border-slate-800">
+        <div className="aspect-[4/3] overflow-hidden rounded-3xl border border-slate-200/80 shadow-xs dark:border-slate-800">
           <iframe
             title="Alfazen location map — Calgary, AB"
             src="https://maps.google.com/maps?q=Calgary,+AB,+Canada&t=&z=11&ie=UTF8&iwloc=&output=embed"
