@@ -1,14 +1,15 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings, get_settings
 from app.db.models import Base
 from app.db.session import create_db_engine, create_session_factory
 from app.routers import admin, auth, datasets, events, health, showcases, templates
+from app.services.quota_service import QuotaExceededError
 from app.services.seed_loader import seed_database
 
 
@@ -34,6 +35,14 @@ def create_app(settings: Settings | None = None, static_dir: Path | None = None)
             await engine.dispose()
 
     app = FastAPI(title=cfg.lumena_brand_name, version=cfg.app_version, lifespan=lifespan)
+
+    @app.exception_handler(QuotaExceededError)
+    async def quota_exceeded_handler(_request: Request, exc: QuotaExceededError) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": exc.detail, "quota": exc.quota.model_dump()},
+        )
+
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(templates.router)

@@ -134,3 +134,14 @@ class QuotaSummaryOut(CamelModel):
 class AuthResponse(CamelModel):
     user: UserOut
     quota: QuotaSummaryOut
+
+
+class UserDatasetOut(DatasetOut):
+    referenceCount: int
+    createdAt: datetime
+
+
+class DatasetUploadResponse(CamelModel):
+    dataset: UserDatasetOut
+    table: DataTableOut
+    quota: QuotaSummaryOut
