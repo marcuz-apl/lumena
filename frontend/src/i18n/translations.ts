@@ -12,12 +12,12 @@ export const LOCALES: LocaleMeta[] = [
   { code: 'es', label: 'Spanish', nativeLabel: 'Español' },
   { code: 'de', label: 'German', nativeLabel: 'Deutsch' },
   { code: 'ru', label: 'Russian', nativeLabel: 'Русский' },
+  { code: 'pt', label: 'Portuguese', nativeLabel: 'Português' },
+  { code: 'it', label: 'Italian', nativeLabel: 'Italiano' },
   { code: 'zh-CN', label: 'Simplified Chinese', nativeLabel: '简体中文' },
   { code: 'zh-TW', label: 'Traditional Chinese', nativeLabel: '繁體中文' },
   { code: 'ja', label: 'Japanese', nativeLabel: '日本語' },
   { code: 'ko', label: 'Korean', nativeLabel: '한국어' },
-  { code: 'pt', label: 'Portuguese', nativeLabel: 'Português' },
-  { code: 'it', label: 'Italian', nativeLabel: 'Italiano' },
 ];
 
 export interface TranslationDict {

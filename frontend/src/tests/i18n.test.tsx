@@ -8,7 +8,7 @@ import { LOCALES } from '../i18n/translations';
 describe('LanguageToggle & i18n ordering', () => {
   it('lists all 11 LTR languages in order starting with English (default)', () => {
     expect(LOCALES.map((l) => l.code)).toEqual([
-      'en', 'fr', 'es', 'de', 'ru', 'zh-CN', 'zh-TW', 'ja', 'ko', 'pt', 'it',
+      'en', 'fr', 'es', 'de', 'ru', 'pt', 'it', 'zh-CN', 'zh-TW', 'ja', 'ko',
     ]);
   });
 
@@ -34,12 +34,12 @@ describe('LanguageToggle & i18n ordering', () => {
       'Español',
       'Deutsch',
       'Русский',
+      'Português',
+      'Italiano',
       '简体中文',
       '繁體中文',
       '日本語',
       '한국어',
-      'Português',
-      'Italiano',
     ]);
 
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Français' }));
