@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import { CanvasStage } from '../components/CanvasStage';
 import { getTemplate } from '../engine/registry';
+import { useI18n } from '../i18n/I18nContext';
 import type { ShowcaseDetail, ShowcaseSummary } from '../types/api';
 import type { DataTable } from '../types/data';
 import type { CategoryId, SharedTemplateConfig } from '../types/template';
@@ -18,6 +19,7 @@ const CATEGORIES: { id: 'all' | CategoryId; label: string }[] = [
 ];
 
 export function ShowcaseHome() {
+  const { t } = useI18n();
   const [showcases, setShowcases] = useState<ShowcaseSummary[]>([]);
   const [category, setCategory] = useState<'all' | CategoryId>('all');
   const [heroDetail, setHeroDetail] = useState<ShowcaseDetail | null>(null);
@@ -72,7 +74,7 @@ export function ShowcaseHome() {
         <div className="flex flex-col justify-center lg:col-span-5">
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-semibold text-sky-700 shadow-2xs">
             <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            Featured Animated Showcase
+            {t.heroBadge}
           </span>
 
           <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.6rem]">
@@ -90,13 +92,13 @@ export function ShowcaseHome() {
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-sky-600/25 transition hover:from-sky-500 hover:to-blue-500"
             >
               <Play className="h-4 w-4" />
-              Watch Full Stage
+              {t.heroWatchFull}
             </Link>
             <Link
               to={`/studio/remix/${heroDetail?.visualization.slug ?? 'east-asian-go-champions-1980-2026'}`}
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-2xs transition hover:border-sky-300 hover:text-sky-700"
             >
-              Remix with Your Data
+              {t.heroRemixData}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -104,15 +106,15 @@ export function ShowcaseHome() {
           <div className="mt-7 grid grid-cols-3 gap-3 border-t border-sky-200/70 pt-5 text-xs text-slate-600">
             <div className="flex items-center gap-1.5 font-medium">
               <Layers className="h-4 w-4 shrink-0 text-sky-600" />
-              <span>6 Templates</span>
+              <span>{t.heroStatTemplates}</span>
             </div>
             <div className="flex items-center gap-1.5 font-medium">
               <Lock className="h-4 w-4 shrink-0 text-emerald-600" />
-              <span>Local Privacy</span>
+              <span>{t.heroStatPrivacy}</span>
             </div>
             <div className="flex items-center gap-1.5 font-medium">
               <Download className="h-4 w-4 shrink-0 text-amber-600" />
-              <span>Free Export</span>
+              <span>{t.heroStatExport}</span>
             </div>
           </div>
         </div>
@@ -134,11 +136,18 @@ export function ShowcaseHome() {
       <section className="mt-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">Curated Showcase Gallery</h2>
-            <p className="mt-1 text-sm text-slate-500">Explore live visualizations or remix any dataset inside the Studio.</p>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t.galleryTitle}</h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t.gallerySubtitle}</p>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {CATEGORIES.map((cat) => (
+            {[
+              { id: 'all' as const, label: t.catAll },
+              { id: 'races' as const, label: t.catRaces },
+              { id: 'line-bar-pie' as const, label: t.catLineBarPie },
+              { id: 'maps' as const, label: t.catMaps },
+              { id: 'relationships' as const, label: t.catRelationships },
+              { id: 'hierarchies' as const, label: t.catHierarchies },
+            ].map((cat) => (
               <button
                 key={cat.id}
                 type="button"
@@ -185,13 +194,13 @@ export function ShowcaseHome() {
                     to={`/v/${item.slug}`}
                     className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
                   >
-                    Explore
+                    {t.btnExplore}
                   </Link>
                   <Link
                     to={`/studio/remix/${item.slug}`}
                     className="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-sky-500"
                   >
-                    Remix
+                    {t.btnRemix}
                   </Link>
                 </div>
               </div>
