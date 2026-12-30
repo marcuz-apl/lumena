@@ -82,7 +82,7 @@ export function StudioPage() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+    <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[1440px] flex-col">
       <StudioTopBar
         title={config.title}
         onTitleChange={(title) => setConfig((prev) => ({ ...prev, title }))}

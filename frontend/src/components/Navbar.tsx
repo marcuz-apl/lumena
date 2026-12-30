@@ -16,7 +16,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-sky-100 bg-white/85 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-6">
         <Link to="/" className="group flex items-center gap-2.5 font-bold tracking-tight text-slate-900 dark:text-white">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-500/30 transition group-hover:scale-105">
             <Sparkles className="h-4.5 w-4.5" />

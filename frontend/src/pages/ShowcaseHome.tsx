@@ -68,7 +68,7 @@ export function ShowcaseHome() {
   }, [heroTemplate, heroTable, heroDetail, heroConfig]);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+    <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:py-10">
       {/* Bright Luminous Hero Section */}
       <section className="relative overflow-hidden rounded-3xl border border-sky-200/80 bg-gradient-to-br from-white via-sky-50/70 to-amber-50/60 p-6 shadow-md shadow-sky-900/5 lg:grid lg:grid-cols-12 lg:gap-10 lg:p-10">
         <div className="flex flex-col justify-center lg:col-span-5">
