@@ -3,7 +3,6 @@ VERSION_FILE=VERSION
 PLAIN_RE='^(0|[1-9][0-9]*)\.[0-9]\.[0-9]$'
 
 die() { echo "versioning-prefixed: $*" >&2; exit 1; }
-utc_yymmdd() { TZ=UTC LC_ALL=C date -u +%y%m%d; }
 
 read_plain_version() {
   [ -f "$VERSION_FILE" ] || die "root $VERSION_FILE file is missing"
@@ -48,22 +47,4 @@ increment_patch() {
     m=$((m + 1))
   fi
   printf '%s.%s.%s\n' "$m" "$n" "$p"
-}
-
-next_daily_counter() {
-  today=$1
-  last=$(git log --format='%(trailers:key=Alfazen-Build,valueonly)' -n 50 2>/dev/null \
-    | sed -n "s/^v[0-9][0-9]*\.[0-9]\.[0-9]+${today}\([0-9a-z]\).*/\1/p" \
-    | head -n 1)
-  if [ -z "$last" ]; then
-    printf '1\n'
-    return 0
-  fi
-  case "$last" in
-    [1-8]) printf '%s\n' "$((last + 1))" ;;
-    9)     printf 'a\n' ;;
-    [a-y]) printf '%s\n' "$(printf '%s' "$last" | tr 'a-y' 'b-z')" ;;
-    z)     die "daily build counter exhausted for $today" ;;
-    *)     die "invalid daily build counter '$last'" ;;
-  esac
 }

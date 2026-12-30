@@ -14,10 +14,6 @@ bump=$(detect_bump_type "$subject")
 printf '%s' "$subject" | grep -Eq "^v${staged_ver} " \
   || die "commit subject must start with 'v${staged_ver} ' (no build number in subject)"
 
-# Validate Alfazen-Build trailer matches staged VERSION
-grep -Eq "^Alfazen-Build:[[:space:]]*v${staged_ver}\+[0-9]{6}[0-9a-z][[:space:]]*$" "$msgfile" \
-  || die "missing or mismatched 'Alfazen-Build: v${staged_ver}+<yymmddc>' trailer"
-
 # Validate patch bump rule when HEAD:VERSION exists (feat and fix only; n,p roll over at 9)
 if [ -n "$head_ver" ]; then
   if [ "$bump" = "patch" ]; then

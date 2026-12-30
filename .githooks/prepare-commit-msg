@@ -5,12 +5,9 @@ HOOKDIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 msgfile=$1
 [ -f "$msgfile" ] || exit 0
 ver=$(read_plain_version) || exit 1
-today=$(utc_yymmdd)
-ctr=$(next_daily_counter "$today") || exit 1
-trailer="Alfazen-Build: v${ver}+${today}${ctr}"
 
 tmp=$(mktemp) || exit 1
-# Strip one existing version/connected prefix on the first non-comment line and drop any old Alfazen-Build trailer
+# Strip one existing version/connected prefix on the first non-comment line and preserve body/unrelated trailers
 awk -v prefix="v${ver} " '
   !done && $0 !~ /^#/ {
     sub(/^v[0-9]+\.[0-9]+\.[0-9]+([+-][0-9][0-9][0-9][0-9][0-9][0-9][0-9a-z])? /, "")
@@ -18,20 +15,7 @@ awk -v prefix="v${ver} " '
     done = 1
     next
   }
-  $0 ~ /^Alfazen-Build:[[:space:]]*/ { next }
   { print }
 ' "$msgfile" > "$tmp" || exit 1
 
-# Ensure blank line before trailer unless the message already ends with a trailer block
-non_comment_count=$(grep -cvE '^(#|$)' "$tmp" || true)
-last_non_comment=$(grep -v '^#' "$tmp" | tail -n 1)
-if [ "$non_comment_count" -eq 1 ]; then
-  printf '\n' >> "$tmp"
-elif [ -n "$last_non_comment" ]; then
-  case "$last_non_comment" in
-    [A-Za-z][A-Za-z0-9-]*:\ *) : ;;
-    *) printf '\n' >> "$tmp" ;;
-  esac
-fi
-printf '%s\n' "$trailer" >> "$tmp"
 mv -f -- "$tmp" "$msgfile"
